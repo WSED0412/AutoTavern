@@ -69,8 +69,8 @@ fn changed_stats_follow_the_client_data() {
 
 #[test]
 fn unscripted_new_cards_are_not_implemented() {
-    // Obsessive Artisan has a Mission effect, not just keywords: until it is scripted it must
-    // not count as implemented.
-    assert!(!implemented(cid("BG37_001")));
+    // Squirky has an effect, not just keywords, and is not scripted: it must not count as
+    // implemented.
+    assert!(!implemented(cid("BG37_862")));
     assert!(implemented(cid("BG28_300")));
 }

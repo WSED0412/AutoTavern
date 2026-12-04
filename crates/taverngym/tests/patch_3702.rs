@@ -315,7 +315,8 @@ fn murcules_uses_random_hand_minion_and_golden_uses_six() {
 }
 
 #[test]
-fn nellies_real_discover_buffs_hooktusk_itself_without_creating_a_hand_card() {
+fn nellies_real_discover_triggers_hooktusk_without_creating_a_hand_card() {
+    // 37.2: Hooktusk gives its other Pirates the stats (itself before).
     let mut g = fixture(370231);
     g.lobby_races = Races(g.lobby_races.0 | Races::PIRATE.0);
     trinket(&mut g, "BG30_MagicItem_801");
@@ -331,7 +332,7 @@ fn nellies_real_discover_buffs_hooktusk_itself_without_creating_a_hand_card() {
     assert!(g.players[0].hand.is_empty());
     assert_eq!(
         (g.players[0].board[1].atk, g.players[0].board[1].hp),
-        (before.0 + 3, before.1 + 3)
+        before
     );
     assert_eq!(
         g.with_recruit(0, |c| c.turn_data(0, cid("BG30_MagicItem_801"))),

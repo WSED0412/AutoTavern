@@ -168,7 +168,6 @@ fn golden_nellies_ship_crews_two_pirates_and_replaces_them_each_turn() {
 }
 
 #[test]
-#[ignore = "37.2: Timewarp pool changed; seeded draws differ"]
 fn every_third_boar_death_gives_a_golden_beast() {
     let mut g = game_with(5, Races::BEAST);
     for _ in 0..3 {
@@ -287,7 +286,7 @@ fn hyena_grows_permanently_when_a_friendly_beast_dies() {
         let cat = c.friendly(0)[1];
         kill(c, cat);
     });
-    assert_eq!(stats(&g, 0), vec![(5, 7), (1, 1), (10, 14)]);
+    assert_eq!(stats(&g, 0), vec![(5, 8), (1, 1), (10, 16)]);
     {
         let mut c = combat_ctx(&mut g);
         // An enemy Beast doesn't count.
@@ -297,7 +296,7 @@ fn hyena_grows_permanently_when_a_friendly_beast_dies() {
         kill(&mut c, cat);
     }
     // The combat gain is kept by the warband.
-    assert_eq!(stats(&g, 0), vec![(7, 9), (1, 1), (14, 18)]);
+    assert_eq!(stats(&g, 0), vec![(7, 11), (1, 1), (14, 22)]);
 }
 
 #[test]

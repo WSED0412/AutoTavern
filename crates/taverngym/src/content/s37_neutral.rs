@@ -146,7 +146,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                 }),
                 listens: ev::BOUGHT,
-                shown: Some(|_, sh| vec![5, (5 - sh.counter()).max(0)]),
+                shown: Some(|_, sh| vec![5, 4, (5 - sh.counter()).max(0)]),
                 ..E
             },
         ),

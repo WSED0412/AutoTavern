@@ -58,10 +58,6 @@ fn merge_mission<const GOAL: i32>(g: &mut crate::state::Minion, parts: &[crate::
         .unwrap_or(0);
 }
 
-fn shown_left<const GOAL: i32>(_c: &Ctx, sh: &crate::script::Shown) -> Vec<i32> {
-    vec![GOAL, (GOAL - sh.counter()).max(0)]
-}
-
 pub fn scripts() -> Vec<(&'static str, Script)> {
     vec![
         // Manasaber: Deathrattle: summon two (four) 0/1 Cublings with Taunt.
@@ -233,7 +229,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 }),
                 listens: ev::DAMAGED,
                 on_merge: Some(merge_mission::<60>),
-                shown: Some(shown_left::<60>),
+                shown: Some(|_, sh| vec![60, 7, (60 - sh.counter()).max(0)]),
                 ..E
             },
         ),

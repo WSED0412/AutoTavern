@@ -85,7 +85,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                 }),
                 listens: ev::SPELL_CAST,
-                shown: Some(|_, sh| vec![8, (8 - sh.counter()).max(0)]),
+                shown: Some(|_, sh| vec![8, 2 * sh.g(), 3 * sh.g(), (8 - sh.counter()).max(0)]),
                 ..E
             },
         ),

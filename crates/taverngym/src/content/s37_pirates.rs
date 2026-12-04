@@ -167,7 +167,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                 }),
                 listens: ev::CARD_ADDED,
-                shown: Some(|_, sh| vec![15, (15 - sh.counter()).max(0)]),
+                shown: Some(|_, sh| vec![15, 5 * sh.g(), 5 * sh.g(), (15 - sh.counter()).max(0)]),
                 ..E
             },
         ),

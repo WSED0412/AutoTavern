@@ -199,12 +199,11 @@ fn t20_yshaarj_lobby_bans() {
 
 /// Temporarily banned objects are in no pool.
 #[test]
-#[ignore = "37.2 rework: Gentle Djinni returned to the pool over the 37.0.3 temporary ban (assumed from the client data)"]
 fn t21_temporary_bans_are_in_no_pool() {
     for id in [
         "BG34_Giant_585",
         "BG34_Giant_585_G",
-        "BGS_121",
+        // Gentle Djinni (BGS_121) is back in the 37.2 pool.
         "BG32_MagicItem_300",
     ] {
         let p = db().get(cid(id)).pools;
@@ -280,6 +279,7 @@ fn advance_to(g: &mut Game, turn: u32) {
 fn t15_t16_trinket_turns_and_early_trinket_heroes() {
     let offers = |power: Option<&str>| -> Vec<(u32, CardKind)> {
         let mut g = game(715);
+        g.cfg.trinkets_enabled = true; // off by default since 37.2
         if let Some(hp) = power {
             g.set_hero_power(0, 0, cid(hp));
         }
@@ -364,7 +364,7 @@ fn timewarp_offer_follows_the_official_rules() {
             assert_eq!(minions, 3);
             let powers = offer
                 .iter()
-                .filter(|o| db().get(o.0.card()).id.starts_with("BG34_HeroPowerSpell_"))
+                .filter(|o| taverngym::content::timewarp::is_power(db().get(o.0.card())))
                 .count();
             assert_eq!(powers, usize::from(!major), "seed {seed} major {major}");
             // Two of the three minions are tied to the most common type (the warband is

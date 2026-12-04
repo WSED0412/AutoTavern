@@ -111,7 +111,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                 }),
                 listens: ev::PLAYED,
-                shown: Some(|_, sh| vec![3, (3 - sh.counter()).max(0)]),
+                shown: Some(|_, sh| vec![3, 3, (3 - sh.counter()).max(0)]),
                 ..E
             },
         ),

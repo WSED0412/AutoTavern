@@ -56,17 +56,17 @@ fn rewinder_and_archimonde_rewind_hero_damage() {
     assert_eq!(total_hp(&g), hp, "rewound");
     assert_eq!(
         stats(&g, 0),
-        // Timewarped Rewinder is 4/6 since 37.2 (4/4 before).
-        vec![(5, 7), (5, 6), (2, 2)],
-        "Demons +1 Health"
+        // Timewarped Rewinder is 5/6 since 37.2; Demons +2 Health (+1 before).
+        vec![(5, 8), (5, 7), (2, 2)],
+        "Demons +2 Health"
     );
     assert_eq!(g.players[0].stats.spell_discount_next, 1);
-    // Golden: +2 Health, (2) less.
+    // Golden: +4 Health, (2) less.
     set_board(&mut g, 0, &["BG34_Giant_300_G", "BG34_Giant_596_G"]);
     g.with_recruit(0, |c| c.hero_damage(0, 3));
     assert_eq!(total_hp(&g), hp);
-    // Golden Timewarped Rewinder is 8/12 since 37.2 (8/8 before).
-    assert_eq!(stats(&g, 0), vec![(10, 14), (10, 12)]);
+    // Golden Timewarped Rewinder is 10/12 since 37.2.
+    assert_eq!(stats(&g, 0), vec![(10, 16), (10, 14)]);
     assert_eq!(g.players[0].stats.spell_discount_next, 3);
 }
 

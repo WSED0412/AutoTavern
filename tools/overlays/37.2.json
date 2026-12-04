@@ -202,8 +202,8 @@
    "keywords_remove": [
     "START_OF_COMBAT"
    ],
-   "text": "Once you have space each combat, summon a @/@ Tentacle with Taunt. (Gains +1/+1 after you sell a minion!)",
-   "text_zh": "一旦你在战斗中有空位，召唤一条@/@并具有嘲讽的触须。（在你出售一个随从后获得+1/+1！）"
+   "text": "Once you have space each combat, summon a 2/2 Tentacle with Taunt. (Gains +1/+1 after you sell a minion!)",
+   "text_zh": "一旦你在战斗中有空位，召唤一条2/2并具有嘲讽的触须。（在你出售一个随从后获得+1/+1！）"
   },
   "BG24_003": {
    "hp": 12,

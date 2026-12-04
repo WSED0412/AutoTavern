@@ -106,6 +106,11 @@ def resolve(text, tags):
     text = ACTIVATE_COST.sub(
         lambda m: f"Activate ({tags.get('INTERACTABLE_OBJECT_COST') or '0'})", text)
     text = SCRIPT_NUM.sub(num, text)
+    # "@/@" is a live stat line, TAG_SCRIPT_DATA_NUM_1 at the start (37.2 Tentacular: "summon a
+    # @/@ Tentacle"). A lone "@" separates alternate texts and stays.
+    if tags.get("TAG_SCRIPT_DATA_NUM_1"):
+        n = tags["TAG_SCRIPT_DATA_NUM_1"]
+        text = text.replace("@/@", f"{n}/{n}")
     return PLURAL.sub(lambda m: m.group(1) + m.group(2)
                       + (m.group(3) if m.group(1) == "1" else m.group(4)), text)
 

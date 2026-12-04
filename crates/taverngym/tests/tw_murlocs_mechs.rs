@@ -141,7 +141,8 @@ fn sensei_buffs_adjacent_mechs_at_end_of_turn() {
         set_board(&mut g, 0, &[ANNOY, id, SCOURFIN, ANNOY]);
         g.apply(0, Action::EndTurn).unwrap();
         let s = stats(&g, 0);
-        assert_eq!(s[0], (6 + 3 * k, 6 + 3 * k));
+        // 37.2: casts Repair Job (+4/+8).
+        assert_eq!(s[0], (6 + 4 * k, 6 + 8 * k));
         // Not a Mech; not adjacent.
         assert_eq!(s[2..], [(7, 7), (6, 6)]);
     }
@@ -230,11 +231,13 @@ fn painter_improves_on_low_tier_cards() {
             g.players[0].board[1].counter, k,
             "high-Tier card adds no growth"
         );
+        // 37.2: every friendly minion gets +1/+1 (+2/+2), improved once by the base.
+        let before = stats(&g, 0);
         g.apply(0, Action::EndTurn).unwrap();
         let s = stats(&g, 0);
-        assert_eq!(s[0], (6 + 6 * k, 6 + 4 * k));
-        assert_eq!(s[2], (7 + 6 * k, 7 + 4 * k));
-        assert_eq!(s[3], (6, 6));
+        for (b, a) in before.iter().zip(&s) {
+            assert_eq!(*a, (b.0 + 2 * k, b.1 + 2 * k));
+        }
     }
 }
 
