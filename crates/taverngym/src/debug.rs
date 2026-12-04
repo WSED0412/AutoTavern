@@ -11,7 +11,7 @@ use crate::actions::*;
 use crate::cards::{CardId, CardKind, db};
 use crate::engine::{CombatRecord, Ctx, Game, Phase};
 use crate::script::{Shown, flag, implemented, script};
-use crate::state::{Item, Minion, Pending};
+use crate::state::{DeityState, Item, Minion, Pending};
 use crate::types::{Kw, PlayerId, Races, Side};
 
 fn kind_name(k: CardKind) -> &'static str {
@@ -94,6 +94,7 @@ pub fn card_json(c: CardId) -> Value {
         "hp": d.hp,
         "races": race_names(d.races),
         "implemented": implemented(c),
+        "reworked": d.reworked,
         "in_pool": d.pools.minion || d.pools.spell || d.pools.hero || d.pools.trinket,
         "pool_tag": d.pool_tag,
         "reachable": d.reachable,
@@ -240,7 +241,7 @@ fn named_text(c: &Ctx, sh: &Shown) -> Option<(String, String)> {
         "BG33_890t" => {
             let (en, zh) = match sh.counter() {
                 n if n > 0 => {
-                    let spell = db().get(CardId((n - 1) as u16));
+                    let spell = db().get(CardId((n - 1) as u32));
                     (spell.name.as_str(), spell.name_zh.as_str())
                 }
                 _ => ("nothing yet", "（尚未学会法术）"),
@@ -1009,6 +1010,9 @@ pub enum DebugCmd {
         keywords: Option<Vec<String>>,
         golden: Option<bool>,
         attach: Option<String>,
+        /// The minion's own counter (improvements, Mission progress...).
+        #[serde(default)]
+        counter: Option<i32>,
     },
     ClearZone {
         p: PlayerId,
@@ -1027,12 +1031,16 @@ pub enum DebugCmd {
         #[serde(default)]
         greater: bool,
     },
+    /// The player's Deity numbers; with `card`, also which Deity it is (the lobby's too), given
+    /// to a player without one.
     SetDeity {
         p: PlayerId,
         atk: i32,
         hp: i32,
         #[serde(default)]
         golden: bool,
+        #[serde(default)]
+        card: Option<String>,
     },
     /// Make every countdown fire at the next turn start (scheduled effects, hand locks).
     AdvanceCountdowns {
@@ -1275,6 +1283,7 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
             keywords,
             golden,
             attach,
+            counter,
         } => {
             check(p)?;
             let attach = match attach {
@@ -1301,6 +1310,9 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
                 if record {
                     m.record(None, crate::state::ModKind::Set, m.atk, m.max_hp);
                 }
+            }
+            if let Some(n) = counter {
+                m.counter = n;
             }
             if let Some(ks) = keywords {
                 let mut k = Kw::NONE;
@@ -1397,8 +1409,38 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
             };
             g.offer_trinkets(p, kind);
         }
-        DebugCmd::SetDeity { p, atk, hp, golden } => {
+        DebugCmd::SetDeity {
+            p,
+            atk,
+            hp,
+            golden,
+            card: id,
+        } => {
             check(p)?;
+            if let Some(id) = id {
+                let c = db().normal_of(card(&id)?);
+                if crate::content::deity_count(c).is_none() {
+                    return Err(format!("{id} is not a Deity"));
+                }
+                g.deity = Some(c);
+                // The lobby has one Deity: the other players' Deities become it too (their own
+                // stats are kept).
+                for (q, pl) in g.players.iter_mut().enumerate() {
+                    if q != p
+                        && let Some(d) = pl.deity.as_mut()
+                    {
+                        d.card = c;
+                    }
+                }
+                let d = g.players[p].deity.get_or_insert(DeityState {
+                    card: c,
+                    atk,
+                    hp,
+                    golden,
+                    reborn: false,
+                });
+                d.card = c;
+            }
             if let Some(d) = g.players[p].deity.as_mut() {
                 d.atk = atk;
                 d.hp = hp;

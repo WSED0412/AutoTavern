@@ -104,12 +104,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         c.buff(t, 3 * k, 2 * k);
                     }
                 }),
-                // "Battlecry: Give your other minions +3/+2. (Improved by each different
-                // Bonus Keyword in your warband!)"
-                shown: Some(|c, sh| {
-                    let k = sh.g() * (1 + distinct_bonus_keywords(c, sh.side));
-                    vec![3 * k, 2 * k]
-                }),
+                // 37.2: "Give your other minions +3/+2. Repeat for each different Bonus Keyword
+                // in your warband." The printed numbers are per repeat: nothing to show.
                 ..E
             },
         ),
@@ -227,7 +223,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     let Some(n) = c.minion(me.eid).map(|m| m.counter).filter(|n| *n > 0) else {
                         return;
                     };
-                    let spell = crate::cards::CardId((n - 1) as u16);
+                    let spell = crate::cards::CardId((n - 1) as u32);
                     let sc = script(spell);
                     let spec = effect_target_spec(spell).unwrap_or(TargetSpec::None);
                     let target = if spec == TargetSpec::None {

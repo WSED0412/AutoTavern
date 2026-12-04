@@ -136,18 +136,10 @@ fn hackerfin_counts_the_bonus_keywords_of_the_warband() {
     give(&mut g, 0, HACKERFIN);
     assert_eq!(
         hand_text(&mut g, 0).as_deref(),
-        Some(
-            "Battlecry: Give your other minions +9/+6. (Improved by each different Bonus \
-             Keyword in your warband!)"
-        )
+        None,
+        "37.2: \"Repeat for each\", the printed +3/+2 is per repeat"
     );
-    assert_eq!(
-        fresh_text(&mut g, "BG31_148_G").as_deref(),
-        Some(
-            "Battlecry: Give your other minions +18/+12. (Improved by each different Bonus \
-             Keyword in your warband!)"
-        )
-    );
+    assert_eq!(fresh_text(&mut g, "BG31_148_G").as_deref(), None);
     play_last(&mut g, 0);
     assert_eq!(stats(&g, 0)[..2], [(14, 11), (14, 11)]);
 }
@@ -367,14 +359,14 @@ fn hooktusk_shows_the_golden_minions_played() {
     assert_eq!(
         board_text(&mut g, 0).as_deref(),
         Some(
-            "After you Discover a card, give your Pirates +3/+3. (Improved by Golden \
+            "After you Discover a card, give your other Pirates +6/+6. (Improved by Golden \
              minions you played this game!)"
         )
     );
     assert_eq!(
         board_text(&mut g, 1).as_deref(),
         Some(
-            "After you Discover a card, give your Pirates +6/+6. (Improved by Golden \
+            "After you Discover a card, give your other Pirates +12/+12. (Improved by Golden \
              minions you played this game!)"
         )
     );

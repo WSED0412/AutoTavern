@@ -84,6 +84,8 @@ pub enum Event {
     ShieldLost {
         side: Side,
         eid: EntityId,
+        /// The damage the breaking shield prevented (0 when not from damage).
+        prevented: i32,
     },
     Died {
         side: Side,
@@ -167,6 +169,13 @@ pub enum Event {
         card: CardId,
         eid: EntityId,
     },
+    /// A board minion gained Bonus Keywords it didn't have (37.2 "whenever a friendly minion
+    /// gains a Bonus Keyword"). `kw`: the new ones.
+    KeywordGained {
+        side: Side,
+        eid: EntityId,
+        kw: crate::types::Kw,
+    },
 }
 
 /// Bit per event kind; scripts declare which kinds they listen to.
@@ -196,6 +205,7 @@ pub mod ev {
     pub const CONSUMED: u32 = 1 << 22;
     pub const DISCOVERED: u32 = 1 << 23;
     pub const ATTACK_DONE: u32 = 1 << 24;
+    pub const KEYWORD_GAINED: u32 = 1 << 25;
 }
 
 impl Event {
@@ -226,6 +236,7 @@ impl Event {
             Event::Consumed { .. } => ev::CONSUMED,
             Event::Discovered { .. } => ev::DISCOVERED,
             Event::AttackDone { .. } => ev::ATTACK_DONE,
+            Event::KeywordGained { .. } => ev::KEYWORD_GAINED,
         }
     }
 
@@ -256,7 +267,8 @@ impl Event {
             | Event::GemPlayed { side, .. }
             | Event::Consumed { side, .. }
             | Event::Discovered { side, .. }
-            | Event::AttackDone { side, .. } => side,
+            | Event::AttackDone { side, .. }
+            | Event::KeywordGained { side, .. } => side,
         }
     }
 }
