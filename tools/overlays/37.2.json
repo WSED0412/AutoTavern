@@ -12,6 +12,12 @@
   "rescripted": [
    "BG30_103",
    "BG30_103_G",
+   "BG34_Giant_202",
+   "BG34_Giant_202_G",
+   "BG34_Giant_581",
+   "BG34_Giant_581_G",
+   "BG35_602",
+   "BG35_602_G",
    "BG36_098",
    "BG36_098_G",
    "BG36_100",
@@ -20,6 +26,8 @@
    "BG36_113_G",
    "BG36_116",
    "BG36_116_G",
+   "BG36_763",
+   "BG36_763_G",
    "BGFYM_000",
    "BGFYM_000_G",
    "BGFYM_002t",
@@ -27,7 +35,9 @@
    "BGFYM_005",
    "BGFYM_005_G",
    "BGFYM_011",
-   "BGFYM_011_G"
+   "BGFYM_011_G",
+   "BGS_018",
+   "TB_BaconUps_085"
   ]
  },
  "cards": {
@@ -581,14 +591,12 @@
   "BG34_Giant_202": {
    "hp": 3,
    "text": "After you trigger a Deathrattle, gain +4/+3 permanently.",
-   "text_zh": "在你触发一个亡语后，永久获得+4/+3。",
-   "reworked": true
+   "text_zh": "在你触发一个亡语后，永久获得+4/+3。"
   },
   "BG34_Giant_202_G": {
    "hp": 6,
    "text": "After you trigger a Deathrattle, gain +8/+6 permanently.",
-   "text_zh": "在你触发一个亡语后，永久获得+8/+6。",
-   "reworked": true
+   "text_zh": "在你触发一个亡语后，永久获得+8/+6。"
   },
   "BG34_Giant_205": {
    "atk": 13,
@@ -687,13 +695,11 @@
   },
   "BG34_Giant_581": {
    "text": "Whenever a friendly Beast dies, gain +2/+3 permanently.",
-   "text_zh": "每当一只友方野兽死亡，永久获得+2/+3。",
-   "reworked": true
+   "text_zh": "每当一只友方野兽死亡，永久获得+2/+3。"
   },
   "BG34_Giant_581_G": {
    "text": "Whenever a friendly Beast dies, gain +4/+6 permanently.",
-   "text_zh": "每当一只友方野兽死亡，永久获得+4/+6。",
-   "reworked": true
+   "text_zh": "每当一只友方野兽死亡，永久获得+4/+6。"
   },
   "BG34_Giant_583": {
    "keywords_remove": [
@@ -820,14 +826,12 @@
   "BG35_602": {
    "hp": 8,
    "text": "Whenever you summon a Beast, give it +2_Attack and improve this permanently.",
-   "text_zh": "每当你召唤野兽时，使其获得+2攻击力并永久提升此效果。",
-   "reworked": true
+   "text_zh": "每当你召唤野兽时，使其获得+2攻击力并永久提升此效果。"
   },
   "BG35_602_G": {
    "hp": 16,
    "text": "Whenever you summon a Beast, give it +4_Attack and improve this permanently.",
-   "text_zh": "每当你召唤野兽时，使其获得+4攻击力并永久提升此效果。",
-   "reworked": true
+   "text_zh": "每当你召唤野兽时，使其获得+4攻击力并永久提升此效果。"
   },
   "BG35_814": {
    "text": "Mission: Once this reaches 6 Attack, gain Divine Shield permanently.@Mission: Once this reaches 6 Attack, gain Divine Shield permanently. (Done!)",
@@ -925,13 +929,11 @@
   },
   "BG36_763": {
    "text": "Mission: Once this deals 35 damage, get a Golden Touch. (35 left!)@Mission: Once this deals 35 damage, get a Golden Touch. (Done!)",
-   "text_zh": "使命：一旦本随从造成35点伤害，获取一张点金之触。（还剩35点！）@使命：一旦本随从造成35点伤害，获取一张点金之触。（已完成！）",
-   "reworked": true
+   "text_zh": "使命：一旦本随从造成35点伤害，获取一张点金之触。（还剩35点！）@使命：一旦本随从造成35点伤害，获取一张点金之触。（已完成！）"
   },
   "BG36_763_G": {
    "text": "Mission: Once this deals 35 damage, get two Golden Touches. (35 left!)@Mission: Once this deals 35 damage, get two Golden Touches. (Done!)",
-   "text_zh": "使命：一旦本随从造成35点伤害，获取两张点金之触。（还剩35点！）@使命：一旦本随从造成35点伤害，获取两张点金之触。（已完成！）",
-   "reworked": true
+   "text_zh": "使命：一旦本随从造成35点伤害，获取两张点金之触。（还剩35点！）@使命：一旦本随从造成35点伤害，获取两张点金之触。（已完成！）"
   },
   "BG36_854": {
    "tier": 4,
@@ -1027,8 +1029,7 @@
    "atk": 5,
    "hp": 5,
    "text": "Deathrattle: Your Beasts have +5/+5 this game (wherever they are).",
-   "text_zh": "亡语：在本局对战中，你的野兽拥有+5/+5（无论它们在哪）。",
-   "reworked": true
+   "text_zh": "亡语：在本局对战中，你的野兽拥有+5/+5（无论它们在哪）。"
   },
   "BGS_036": {
    "atk": 2,
@@ -1073,8 +1074,7 @@
    "atk": 10,
    "hp": 10,
    "text": "Deathrattle: Your Beasts have +10/+10 this game (wherever they are).",
-   "text_zh": "亡语：在本局对战中，你的野兽拥有+10/+10（无论它们在哪）。",
-   "reworked": true
+   "text_zh": "亡语：在本局对战中，你的野兽拥有+10/+10（无论它们在哪）。"
   },
   "TB_BaconUps_099": {
    "tier": 2

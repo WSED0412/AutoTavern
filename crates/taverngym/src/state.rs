@@ -538,6 +538,11 @@ pub struct PlayerStats {
     pub undead_hp: i32,
     pub beetle_atk: i32,
     pub beetle_hp: i32,
+    /// "Your Beasts have +N/+N this game (wherever they are)" (37.2 Goldrinn and Blessings).
+    #[serde(default)]
+    pub beast_atk: i32,
+    #[serde(default)]
+    pub beast_hp: i32,
     pub eternal_knight_deaths: i32,
     /// Eternal Portrait (greater): +4/+2 for Eternal Knights per friendly Undead death.
     #[serde(default)]
