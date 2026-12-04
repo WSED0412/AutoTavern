@@ -529,13 +529,13 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Bloodbinder: start of turn, get 5 (10) Blood Gems that also count as
-        // Tavern spells. The gems carry `TAVERN_GEM` as data; `Ctx::cast_spell` treats such a
-        // gem as a Tavern spell.
+        // Timewarped Bloodbinder (37.2): Activate (0): get 5 (10) Blood Gems that also count
+        // as Tavern spells (was: at the start of your turn). The gems carry `TAVERN_GEM` as
+        // data; `Ctx::cast_spell` treats such a gem as a Tavern spell.
         (
             "BG34_PreMadeChamp_076",
             Script {
-                start_of_turn: Some(|c, me| {
+                activate: Some((0, TargetSpec::None, |c, me, _| {
                     for _ in 0..5 * me.g() {
                         c.add_to_hand(
                             me.side,
@@ -545,38 +545,23 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                             },
                         );
                     }
-                }),
+                })),
                 ..E
             },
         ),
-        // Timewarped Bandit: start of turn, discard a spell for this to play 4 (8) Blood Gems on
-        // all your minions. The spell is a random unlocked one in hand; with none, nothing happens.
+        // Timewarped Bandit (37.2): Activate (0): discard a card for this to play 4 (8) Blood
+        // Gems on all your minions (was: start of turn, a random spell).
         (
             "BG34_PreMadeChamp_078",
             Script {
-                start_of_turn: Some(|c, me| {
-                    let spells: Vec<EntityId> = c
-                        .player_ref(me.side)
-                        .map(|p| {
-                            p.hand
-                                .iter()
-                                .filter(|h| {
-                                    crate::recruit::discardable(h) && h.item.as_minion().is_none()
-                                })
-                                .map(|h| h.hid)
-                                .collect()
-                        })
-                        .unwrap_or_default();
-                    let Some(&hid) = c.g.rng.pick(&spells) else {
-                        return;
-                    };
+                activate: Some((0, TargetSpec::Hand, |c, me, hid| {
                     if crate::recruit::discard_card(c, me.side, hid).is_none() {
                         return;
                     }
                     for t in c.friendly(me.side) {
                         gems_on(c, me.side, t, 4 * me.g());
                     }
-                }),
+                })),
                 ..E
             },
         ),

@@ -88,6 +88,7 @@ mod s37_elementals;
 pub mod s37_mechs;
 mod s37_murlocs;
 pub mod s37_pirates;
+mod s37_quilboar;
 mod spells;
 mod spells_p2;
 mod tier7;
@@ -222,6 +223,7 @@ pub fn all_scripts() -> Vec<(&'static str, Script)> {
     v.extend(s37_mechs::scripts());
     v.extend(s37_murlocs::scripts());
     v.extend(s37_pirates::scripts());
+    v.extend(s37_quilboar::scripts());
     v.extend(tw_spells::scripts());
     v
 }

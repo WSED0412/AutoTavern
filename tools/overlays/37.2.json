@@ -28,6 +28,8 @@
    "BG32_235_G",
    "BG33_826",
    "BG33_826_G",
+   "BG33_884",
+   "BG33_884_G",
    "BG33_893",
    "BG33_893_G",
    "BG34_950",
@@ -56,6 +58,10 @@
    "BG34_PreMadeChamp_013_G",
    "BG34_PreMadeChamp_022",
    "BG34_PreMadeChamp_022_G",
+   "BG34_PreMadeChamp_076",
+   "BG34_PreMadeChamp_076_G",
+   "BG34_PreMadeChamp_078",
+   "BG34_PreMadeChamp_078_G",
    "BG35_602",
    "BG35_602_G",
    "BG35_814",
@@ -513,13 +519,11 @@
   },
   "BG33_884": {
    "text": "Whenever a friendly Rally minion attacks, this plays 3 Blood Gems on all your minions.",
-   "text_zh": "每当一个友方进击随从攻击，本随从对你的所有随从各使用3张鲜血宝石。",
-   "reworked": true
+   "text_zh": "每当一个友方进击随从攻击，本随从对你的所有随从各使用3张鲜血宝石。"
   },
   "BG33_884_G": {
    "text": "Whenever a friendly Rally minion attacks, this plays 6 Blood Gems on all your minions.",
-   "text_zh": "每当一个友方进击随从攻击，本随从对你的所有随从各使用6张鲜血宝石。",
-   "reworked": true
+   "text_zh": "每当一个友方进击随从攻击，本随从对你的所有随从各使用6张鲜血宝石。"
   },
   "BG33_893": {
    "hp": 7,
@@ -809,29 +813,25 @@
    "keywords_remove": [
     "TRIGGER_VISUAL"
    ],
-   "text": "Activate (0): Get 5 Blood Gems. They also count as Tavern spells.",
-   "reworked": true
+   "text": "Activate (0): Get 5 Blood Gems. They also count as Tavern spells."
   },
   "BG34_PreMadeChamp_076_G": {
    "keywords_remove": [
     "TRIGGER_VISUAL"
    ],
-   "text": "Activate (0): Get 10 Blood Gems. They also count as Tavern spells.",
-   "reworked": true
+   "text": "Activate (0): Get 10 Blood Gems. They also count as Tavern spells."
   },
   "BG34_PreMadeChamp_078": {
    "keywords_remove": [
     "TRIGGER_VISUAL"
    ],
-   "text": "Activate (0): Discard a card for this to play 4 Blood Gems on all your minions.",
-   "reworked": true
+   "text": "Activate (0): Discard a card for this to play 4 Blood Gems on all your minions."
   },
   "BG34_PreMadeChamp_078_G": {
    "keywords_remove": [
     "TRIGGER_VISUAL"
    ],
-   "text": "Activate (0): Discard a card for this to play 8 Blood Gems on all your minions.",
-   "reworked": true
+   "text": "Activate (0): Discard a card for this to play 8 Blood Gems on all your minions."
   },
   "BG35_602": {
    "hp": 8,
