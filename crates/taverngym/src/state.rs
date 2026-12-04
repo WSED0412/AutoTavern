@@ -538,6 +538,14 @@ pub struct PlayerStats {
     pub undead_hp: i32,
     pub beetle_atk: i32,
     pub beetle_hp: i32,
+    /// Damage your hero has taken this game (Pain Promoter), rewound damage included.
+    #[serde(default)]
+    pub hero_damage_taken: i32,
+    /// "Minions in the Tavern from Tier 3 and below have +N/+N this game" (Void Pup Trainer).
+    #[serde(default)]
+    pub tavern_low_atk: i32,
+    #[serde(default)]
+    pub tavern_low_hp: i32,
     /// "Your Beasts have +N/+N this game (wherever they are)" (37.2 Goldrinn and Blessings).
     #[serde(default)]
     pub beast_atk: i32,

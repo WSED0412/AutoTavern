@@ -259,9 +259,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG37_Giant_524",
             Script {
                 on_event: Some(|c, me, e| {
-                    if !matches!(e, Event::SpellCast { side, target, .. }
-                        if *side == me.side && *target == me.eid)
-                    {
+                    if !aimed_at_me(c, me, e) {
                         return;
                     }
                     let key = db().normal_of(me.card);

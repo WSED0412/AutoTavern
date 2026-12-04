@@ -10,12 +10,20 @@
    "BG_OldGod"
   ],
   "rescripted": [
+   "BG26_523",
+   "BG26_523_G",
    "BG30_103",
    "BG30_103_G",
    "BG34_Giant_202",
    "BG34_Giant_202_G",
+   "BG34_Giant_300",
+   "BG34_Giant_300_G",
    "BG34_Giant_581",
    "BG34_Giant_581_G",
+   "BG34_Giant_583",
+   "BG34_Giant_583_G",
+   "BG34_PreMadeChamp_013",
+   "BG34_PreMadeChamp_013_G",
    "BG35_602",
    "BG35_602_G",
    "BG36_098",
@@ -26,6 +34,8 @@
    "BG36_113_G",
    "BG36_116",
    "BG36_116_G",
+   "BG36_762",
+   "BG36_762_G",
    "BG36_763",
    "BG36_763_G",
    "BGFYM_000",
@@ -153,8 +163,7 @@
     "END_OF_TURN_TRIGGER"
    ],
    "text": "After your hero takes damage, give your Demons +2/+2. At the end of ____your turn, improve this.",
-   "text_zh": "在你的英雄受到伤害后，使你的恶魔获得+2/+2。在你的回合结束时，提升此效果。",
-   "reworked": true
+   "text_zh": "在你的英雄受到伤害后，使你的恶魔获得+2/+2。在你的回合结束时，提升此效果。"
   },
   "BG26_523_G": {
    "tier": 6,
@@ -163,8 +172,7 @@
     "END_OF_TURN_TRIGGER"
    ],
    "text": "After your hero takes damage, give your Demons +4/+4. At the end of ____your turn, improve this.",
-   "text_zh": "在你的英雄受到伤害后，使你的恶魔获得+4/+4。在你的回合结束时，提升此效果。",
-   "reworked": true
+   "text_zh": "在你的英雄受到伤害后，使你的恶魔获得+4/+4。在你的回合结束时，提升此效果。"
   },
   "BG26_800_G": {
    "text": "Deathrattle: Summon four 0/1 Cublings with Taunt.",
@@ -645,14 +653,12 @@
   "BG34_Giant_300": {
    "hp": 6,
    "text": "After your hero takes damage, rewind it and give your Demons +2 Health.",
-   "text_zh": "在你的英雄受到伤害后，回溯该伤害并使你的恶魔获得+2生命值。",
-   "reworked": true
+   "text_zh": "在你的英雄受到伤害后，回溯该伤害并使你的恶魔获得+2生命值。"
   },
   "BG34_Giant_300_G": {
    "hp": 12,
    "text": "After your hero takes damage, rewind it and give your Demons +4 Health.",
-   "text_zh": "在你的英雄受到伤害后，回溯该伤害并使你的恶魔获得+4生命值。",
-   "reworked": true
+   "text_zh": "在你的英雄受到伤害后，回溯该伤害并使你的恶魔获得+4生命值。"
   },
   "BG34_Giant_305_G": {
    "text": "Avenge (5): Get 2 Blood Gems. Your Blood Gems give an extra +2/+2 this game.",
@@ -705,15 +711,13 @@
    "keywords_remove": [
     "TRIGGER_VISUAL"
    ],
-   "text": "Activate (0): Consume another friendly minion to gain its stats and 3 Gold.",
-   "reworked": true
+   "text": "Activate (0): Consume another friendly minion to gain its stats and 3 Gold."
   },
   "BG34_Giant_583_G": {
    "keywords_remove": [
     "TRIGGER_VISUAL"
    ],
-   "text": "Activate (0): Consume another friendly minion to gain double its stats and 6 Gold.",
-   "reworked": true
+   "text": "Activate (0): Consume another friendly minion to gain double its stats and 6 Gold."
   },
   "BG34_Giant_604": {
    "keywords_remove": [
@@ -765,13 +769,11 @@
   },
   "BG34_PreMadeChamp_013": {
    "text": "After you spend 7 Gold, give minions in the Tavern +3/+3 this game. (7 Gold left!)",
-   "text_zh": "在你花掉7枚铸币后，使酒馆中的随从在本局对战中获得+3/+3。（还剩7枚！）",
-   "reworked": true
+   "text_zh": "在你花掉7枚铸币后，使酒馆中的随从在本局对战中获得+3/+3。（还剩7枚！）"
   },
   "BG34_PreMadeChamp_013_G": {
    "text": "After you spend 7 Gold, give minions in the Tavern +6/+6 this game. (7 Gold left!)",
-   "text_zh": "在你花掉7枚铸币后，使酒馆中的随从在本局对战中获得+6/+6。（还剩7枚！）",
-   "reworked": true
+   "text_zh": "在你花掉7枚铸币后，使酒馆中的随从在本局对战中获得+6/+6。（还剩7枚！）"
   },
   "BG34_PreMadeChamp_022": {
    "keywords_add": [
@@ -917,15 +919,13 @@
    "atk": 5,
    "hp": 8,
    "text": "Whenever you cast a spell on this, give minions in the Tavern +1/+1 this game.",
-   "text_zh": "每当你对本随从施放法术，使酒馆中的随从在本局对战中获得+1/+1。",
-   "reworked": true
+   "text_zh": "每当你对本随从施放法术，使酒馆中的随从在本局对战中获得+1/+1。"
   },
   "BG36_762_G": {
    "atk": 10,
    "hp": 16,
    "text": "Whenever you cast a spell on this, give minions in the Tavern +2/+2 this game.",
-   "text_zh": "每当你对本随从施放法术，使酒馆中的随从在本局对战中获得+2/+2。",
-   "reworked": true
+   "text_zh": "每当你对本随从施放法术，使酒馆中的随从在本局对战中获得+2/+2。"
   },
   "BG36_763": {
    "text": "Mission: Once this deals 35 damage, get a Golden Touch. (35 left!)@Mission: Once this deals 35 damage, get a Golden Touch. (Done!)",

@@ -2846,6 +2846,10 @@ pub(crate) fn tavern_aura(st: &crate::state::PlayerStats, m: &Minion) -> (i32, i
 // from a saturated total would incorrectly discard permanent stats at i32::MAX.
 fn permanent_tavern_aura(st: &crate::state::PlayerStats, m: &Minion) -> (i32, i32) {
     let (mut a, mut h) = (st.tavern_atk, st.tavern_hp);
+    if db().get(m.card).tier <= 3 {
+        a = a.saturating_add(st.tavern_low_atk);
+        h = h.saturating_add(st.tavern_low_hp);
+    }
     if m.races.intersects(Races::ELEMENTAL) {
         a = a.saturating_add(st.tavern_elemental_atk);
         h = h.saturating_add(st.tavern_elemental_hp);

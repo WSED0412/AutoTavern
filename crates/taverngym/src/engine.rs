@@ -3059,6 +3059,7 @@ impl<'g> Ctx<'g> {
         if !combat {
             p.stats.damage_taken_outside_combat += amount;
         }
+        p.stats.hero_damage_taken = p.stats.hero_damage_taken.saturating_add(amount);
         self.bump_player_stat(side, |_| {});
         let prev = self.rewind.replace((side, absorbed, amount - absorbed));
         let prev_by = std::mem::replace(&mut self.hero_hit_by, self.src);
@@ -5064,6 +5065,10 @@ fn bonus_of(
     } else if normal == ids.paradox_t6 {
         atk += 4 * g * (st.battlecries_triggered as i64);
         hp += 4 * g * (st.battlecries_triggered as i64);
+    } else if normal == crate::cardid!("BG37_007") {
+        // Pain Promoter (37.2): +1/+2 (+2/+4) for each damage your hero has taken this game.
+        atk += g * (st.hero_damage_taken as i64);
+        hp += 2 * g * (st.hero_damage_taken as i64);
     } else if normal == crate::cardid!("BG37_Giant_523") {
         // Timewarped Duke (37.2): +4/+4 (+8/+8) for each card discarded this game.
         atk += 4 * g * (st.cards_discarded as i64);

@@ -241,9 +241,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG37_328",
             Script {
                 on_event: Some(|c, me, e| {
-                    if matches!(e, Event::SpellCast { side, target, .. }
-                        if *side == me.side && *target == me.eid)
-                    {
+                    if aimed_at_me(c, me, e) {
                         beasts_this_game(c, me.side, 2 * me.g(), 2 * me.g());
                     }
                 }),
