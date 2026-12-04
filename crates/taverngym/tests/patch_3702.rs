@@ -316,11 +316,12 @@ fn murcules_uses_random_hand_minion_and_golden_uses_six() {
 
 #[test]
 fn nellies_real_discover_triggers_hooktusk_without_creating_a_hand_card() {
-    // 37.2: Hooktusk gives its other Pirates the stats (itself before).
+    // 37.2: Hooktusk gives its other Pirates the stats (itself before); the Ship is a Pirate.
     let mut g = fixture(370231);
     g.lobby_races = Races(g.lobby_races.0 | Races::PIRATE.0);
     trinket(&mut g, "BG30_MagicItem_801");
     set_board(&mut g, 0, &["BG34_Giant_074t", "BG36_344"]);
+    let ship = (g.players[0].board[0].atk, g.players[0].board[0].hp);
     let before = (g.players[0].board[1].atk, g.players[0].board[1].hp);
     g.players[0].stats.golden_played = 2;
     g.with_recruit(0, |c| c.run_board_hook(0, |s| s.start_of_turn, 1, "turn"));
@@ -333,6 +334,11 @@ fn nellies_real_discover_triggers_hooktusk_without_creating_a_hand_card() {
     assert_eq!(
         (g.players[0].board[1].atk, g.players[0].board[1].hp),
         before
+    );
+    // +2/+2 x (1 + 2 Golden minions played).
+    assert_eq!(
+        (g.players[0].board[0].atk, g.players[0].board[0].hp),
+        (ship.0 + 6, ship.1 + 6)
     );
     assert_eq!(
         g.with_recruit(0, |c| c.turn_data(0, cid("BG30_MagicItem_801"))),
