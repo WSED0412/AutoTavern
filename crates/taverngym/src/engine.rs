@@ -1605,11 +1605,27 @@ impl<'g> Ctx<'g> {
     }
 
     pub fn give_kw(&mut self, eid: EntityId, k: Kw) {
+        let before = self.find_any(eid).map(|m| m.kw);
         if let Some(m) = self.find_any_mut(eid) {
             m.give(k);
         }
         if self.combat {
             self.keep_combat_gain(eid, 0, 0, k);
+        }
+        self.note_new_keywords(eid, before);
+    }
+
+    /// Emit `KeywordGained` if board minion `eid` now has Bonus Keywords it lacked `before`.
+    fn note_new_keywords(&mut self, eid: EntityId, before: Option<Kw>) {
+        let Some(before) = before else { return };
+        let Some((side, i)) = self.locate(eid) else {
+            return;
+        };
+        let after = self.boards[side][i].kw;
+        let bonus = Kw::BONUS.iter().fold(0, |acc, k| acc | k.0);
+        let new = Kw(after.0 & !before.0 & bonus);
+        if new.0 != 0 {
+            self.emit(Event::KeywordGained { side, eid, kw: new });
         }
     }
 
@@ -1636,6 +1652,7 @@ impl<'g> Ctx<'g> {
     /// does not have yet are temporary; what it has for good stays for good, and what it
     /// had until next turn still ends then.
     pub fn give_kw_temp(&mut self, eid: EntityId, k: Kw) {
+        let before = self.find_any(eid).map(|m| m.kw);
         if let Some(m) = self.find_any_mut(eid) {
             let temp = Kw(m.temp_kw.0 | (k.0 & !m.kw.0));
             let bonus = m.bonus_kw;
@@ -1643,6 +1660,7 @@ impl<'g> Ctx<'g> {
             m.bonus_kw = bonus;
             m.temp_kw = temp;
         }
+        self.note_new_keywords(eid, before);
     }
 
     /// Find a minion instance in arena boards, owner hands or the recruit tavern.
@@ -3734,9 +3752,9 @@ impl<'g> Ctx<'g> {
             )
         });
         for m in self.boards[side].iter().filter(|m| m.alive()) {
-            // Timewarped Lubber: your Tavern spells give an extra +1/+1 (+2/+2).
+            // Timewarped Lubber: your Tavern spells give an extra +2/+2 (+4/+4) (37.2: was +1).
             if db().normal_of(m.card) == lubber {
-                let g = if m.golden { 2 } else { 1 };
+                let g = if m.golden { 4 } else { 2 };
                 a = a.saturating_add(g);
                 h = h.saturating_add(g);
             }

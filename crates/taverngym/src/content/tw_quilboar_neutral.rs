@@ -125,8 +125,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Nomi: after you play an Elemental, minions in the Tavern get +4/+3
-        // (+8/+6) this game.
+        // Timewarped Nomi: after you play an Elemental, minions in the Tavern get +5/+5
+        // (+10/+10) this game (37.2: was +4/+3).
         (
             "BG34_Giant_032",
             Script {
@@ -136,7 +136,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         && played.source != me.eid
                         && played.races.intersects(Races::ELEMENTAL)
                     {
-                        tavern_this_game(c, me.side, 4 * me.g(), 3 * me.g());
+                        tavern_this_game(c, me.side, 5 * me.g(), 5 * me.g());
                     }
                 }),
                 listens: ev::PLAYED,

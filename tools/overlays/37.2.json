@@ -18,8 +18,14 @@
    "BG30_103_G",
    "BG31_301",
    "BG31_301_G",
+   "BG34_950",
+   "BG34_950_G",
    "BG34_Giant_015",
    "BG34_Giant_015_G",
+   "BG34_Giant_032",
+   "BG34_Giant_032_G",
+   "BG34_Giant_066",
+   "BG34_Giant_066_G",
    "BG34_Giant_202",
    "BG34_Giant_202_G",
    "BG34_Giant_300",
@@ -57,7 +63,9 @@
    "BGFYM_011",
    "BGFYM_011_G",
    "BGS_018",
-   "TB_BaconUps_085"
+   "BGS_121",
+   "TB_BaconUps_085",
+   "TB_BaconUps_165"
   ]
  },
  "cards": {
@@ -527,16 +535,14 @@
    "keywords_remove": [
     "TRIGGER_VISUAL"
    ],
-   "text": "Activate (0): Give the next minion you buy this turn +20/+20 and double its stats.",
-   "reworked": true
+   "text": "Activate (0): Give the next minion you buy this turn +20/+20 and double its stats."
   },
   "BG34_950_G": {
    "keywords_remove": [
     "TRIGGER_VISUAL"
    ],
    "text": "Activate (0): Give the next minion you buy this turn +20/+20 and triple its stats.",
-   "text_zh": "发动（0）：使你在本回合中购买的下一个随从获得+20/+20并使其属性值变为三倍。",
-   "reworked": true
+   "text_zh": "发动（0）：使你在本回合中购买的下一个随从获得+20/+20并使其属性值变为三倍。"
   },
   "BG34_Giant_001": {
    "atk": 6,
@@ -559,16 +565,14 @@
     "ELEMENTAL"
    ],
    "text": "After you play an Elemental, give minions in the Tavern +5/+5 this game.",
-   "text_zh": "在你使用一张元素牌后，使酒馆中的随从在本局对战中获得+5/+5。",
-   "reworked": true
+   "text_zh": "在你使用一张元素牌后，使酒馆中的随从在本局对战中获得+5/+5。"
   },
   "BG34_Giant_032_G": {
    "races": [
     "ELEMENTAL"
    ],
    "text": "After you play an Elemental, give minions in the Tavern +10/+10 this game.",
-   "text_zh": "在你使用一张元素牌后，使酒馆中的随从在本局对战中获得+10/+10。",
-   "reworked": true
+   "text_zh": "在你使用一张元素牌后，使酒馆中的随从在本局对战中获得+10/+10。"
   },
   "BG34_Giant_064": {
    "races": [
@@ -582,13 +586,11 @@
   },
   "BG34_Giant_066": {
    "text": "The Tavern always offers 1 extra Tavern |4(spell, spells). Your Tavern spells give an extra +2/+2.",
-   "text_zh": "酒馆总会额外提供1张酒馆法术牌。你的酒馆法术使随从额外获得+2/+2。",
-   "reworked": true
+   "text_zh": "酒馆总会额外提供1张酒馆法术牌。你的酒馆法术使随从额外获得+2/+2。"
   },
   "BG34_Giant_066_G": {
    "text": "The Tavern always offers 2 extra Tavern |4(spell, spells). Your Tavern spells give an extra +4/+4.",
-   "text_zh": "酒馆总会额外提供2张酒馆法术牌。你的酒馆法术使随从额外获得+4/+4。",
-   "reworked": true
+   "text_zh": "酒馆总会额外提供2张酒馆法术牌。你的酒馆法术使随从额外获得+4/+4。"
   },
   "BG34_Giant_082": {
    "text": "Avenge (4): Increase your maximum Gold by 1.",
@@ -1049,8 +1051,7 @@
     "BATTLECRY"
    ],
    "text": "Taunt Deathrattle: Get a random Elemental.",
-   "text_zh": "嘲讽。亡语：随机获取一张元素牌。",
-   "reworked": true
+   "text_zh": "嘲讽。亡语：随机获取一张元素牌。"
   },
   "BG_BOT_911": {
    "tier": 2
@@ -1097,8 +1098,7 @@
     "BATTLECRY"
    ],
    "text": "Taunt Deathrattle: Get 2 random Elementals.",
-   "text_zh": "嘲讽。亡语：随机获取2张元素牌。",
-   "reworked": true
+   "text_zh": "嘲讽。亡语：随机获取2张元素牌。"
   }
  },
  "pools": {
