@@ -1568,7 +1568,11 @@ impl Game {
                 Some((price, health || crate::content::sargeras_ready(pl), None))
             }
             Item::Spell { .. } => {
-                let price = self.spell_price(p, card);
+                // A slot price set by an effect (Bounties that cost (1), "reduce the cost").
+                let price = s.price.unwrap_or_else(|| {
+                    (self.spell_price(p, card) - crate::content::s37_pirates::concierge_discount(pl, card))
+                        .max(0)
+                });
                 // Bazaar Sticker: one Tavern spell each turn costs Health.
                 let bazaar = crate::cardid!("BG32_MagicItem_822");
                 if crate::content::is_tavern_spell(card)

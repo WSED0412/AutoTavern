@@ -186,14 +186,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Collector: also damages adjacent minions. Rally: if you control 4 Golden
-        // minions, gain Divine Shield (same golden text). "4" = at least 4, itself included.
+        // Timewarped Collector (37.2): also damages adjacent minions. Rally: if you control
+        // another Golden minion, gain Divine Shield (same golden text).
         (
             "BG34_Giant_680",
             Script {
                 innate: Kw::CLEAVE,
                 rally: Some(|c, me, _| {
-                    if c.friendly_where(me.side, |m| m.golden).len() >= 4 {
+                    if !c.friendly_where(me.side, |m| m.golden && m.eid != me.eid).is_empty() {
                         c.give_kw(me.eid, Kw::DIVINE_SHIELD);
                     }
                 }),

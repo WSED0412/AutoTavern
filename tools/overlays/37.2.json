@@ -12,6 +12,8 @@
   "rescripted": [
    "BG24_003",
    "BG24_003_G",
+   "BG25_032",
+   "BG25_032_G",
    "BG26_523",
    "BG26_523_G",
    "BG27_556",
@@ -22,6 +24,10 @@
    "BG31_148_G",
    "BG31_301",
    "BG31_301_G",
+   "BG32_235",
+   "BG32_235_G",
+   "BG33_826",
+   "BG33_826_G",
    "BG33_893",
    "BG33_893_G",
    "BG34_950",
@@ -44,6 +50,8 @@
    "BG34_Giant_581_G",
    "BG34_Giant_583",
    "BG34_Giant_583_G",
+   "BG34_Giant_680",
+   "BG34_Giant_680_G",
    "BG34_PreMadeChamp_013",
    "BG34_PreMadeChamp_013_G",
    "BG34_PreMadeChamp_022",
@@ -60,6 +68,8 @@
    "BG36_113_G",
    "BG36_116",
    "BG36_116_G",
+   "BG36_344",
+   "BG36_344_G",
    "BG36_762",
    "BG36_762_G",
    "BG36_763",
@@ -170,14 +180,12 @@
   "BG25_032": {
    "hp": 2,
    "text": "Whenever a card is added to your hand, give another friendly Pirate +2/+2.",
-   "text_zh": "每当一张卡牌被置入你的手牌，使另一个友方海盗获得+2/+2。",
-   "reworked": true
+   "text_zh": "每当一张卡牌被置入你的手牌，使另一个友方海盗获得+2/+2。"
   },
   "BG25_032_G": {
    "hp": 4,
    "text": "Whenever a card is added to your hand, give another friendly Pirate +2/+2, twice.",
-   "text_zh": "每当一张卡牌被置入你的手牌，使另一个友方海盗获得+2/+2，触发两次。",
-   "reworked": true
+   "text_zh": "每当一张卡牌被置入你的手牌，使另一个友方海盗获得+2/+2，触发两次。"
   },
   "BG25_HERO_103p": {
    "text": "Choose a friendly minion. Start of Combat: Destroy it. Once you have space, ___resummon an exact copy.",
@@ -375,14 +383,12 @@
   "BG32_235": {
    "tier": 3,
    "atk": 2,
-   "hp": 4,
-   "reworked": true
+   "hp": 4
   },
   "BG32_235_G": {
    "tier": 3,
    "atk": 4,
-   "hp": 8,
-   "reworked": true
+   "hp": 8
   },
   "BG32_237": {
    "tier": 3,
@@ -496,16 +502,14 @@
    "atk": 6,
    "hp": 6,
    "text": "Whenever you cast a Tavern spell, give your Pirates +3/+2.",
-   "text_zh": "每当你释放一个酒馆法术，使你的海盗获得+3/+2。",
-   "reworked": true
+   "text_zh": "每当你释放一个酒馆法术，使你的海盗获得+3/+2。"
   },
   "BG33_826_G": {
    "tier": 6,
    "atk": 12,
    "hp": 12,
    "text": "Whenever you cast a Tavern spell, give your Pirates +3/+2 twice.",
-   "text_zh": "每当你施放一个酒馆法术，使你的海盗获得+3/+2，触发两次。",
-   "reworked": true
+   "text_zh": "每当你施放一个酒馆法术，使你的海盗获得+3/+2，触发两次。"
   },
   "BG33_884": {
    "text": "Whenever a friendly Rally minion attacks, this plays 3 Blood Gems on all your minions.",
@@ -757,13 +761,11 @@
   },
   "BG34_Giant_680": {
    "text": "Also damages adjacent minions. Rally: If you control another Golden minion, gain Divine Shield.",
-   "text_zh": "同时对其攻击目标相邻的随从造成伤害。进击：如果你控制着其他金色随从，获得圣盾。",
-   "reworked": true
+   "text_zh": "同时对其攻击目标相邻的随从造成伤害。进击：如果你控制着其他金色随从，获得圣盾。"
   },
   "BG34_Giant_680_G": {
    "text": "Also damages adjacent minions. Rally: If you control another Golden minion, gain Divine Shield.",
-   "text_zh": "同时对其攻击目标相邻的随从造成伤害。进击：如果你控制着其他金色随从，获得圣盾。",
-   "reworked": true
+   "text_zh": "同时对其攻击目标相邻的随从造成伤害。进击：如果你控制着其他金色随从，获得圣盾。"
   },
   "BG34_Giant_684_G": {
    "text": "Start of Combat: Gain twice the stats of 3 friendly minions of different types (except Timewarped Mythrax).",
@@ -909,15 +911,13 @@
    "atk": 8,
    "hp": 8,
    "text": "After you Discover a card, give your other Pirates +2/+2. (Improved by Golden minions ___you played this game!)",
-   "text_zh": "在你发现一张牌后，使你的其他海盗获得+2/+2。（在本局对战中你每使用过一张金色随从牌都会提升！）",
-   "reworked": true
+   "text_zh": "在你发现一张牌后，使你的其他海盗获得+2/+2。（在本局对战中你每使用过一张金色随从牌都会提升！）"
   },
   "BG36_344_G": {
    "atk": 16,
    "hp": 16,
    "text": "After you Discover a card, give your other Pirates +4/+4. (Improved by Golden minions ___you played this game!)",
-   "text_zh": "在你发现一张牌后，使你的其他海盗获得+4/+4。（在本局对战中你每使用过一张金色随从牌都会提升！）",
-   "reworked": true
+   "text_zh": "在你发现一张牌后，使你的其他海盗获得+4/+4。（在本局对战中你每使用过一张金色随从牌都会提升！）"
   },
   "BG36_762": {
    "atk": 5,
