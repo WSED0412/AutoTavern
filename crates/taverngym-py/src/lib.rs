@@ -139,10 +139,9 @@ impl PyGame {
     }
     #[staticmethod]
     fn from_json(py: Python<'_>, s: &str) -> PyResult<Self> {
-        let mut g: Game = py
+        let g: Game = py
             .detach(|| serde_json::from_str(s))
             .map_err(|e: serde_json::Error| PyValueError::new_err(e.to_string()))?;
-        g.adopt_extended_table();
         // A state written with another card table or an impossible configuration is
         // refused here instead of failing at the first step.
         g.check_loaded().map_err(PyValueError::new_err)?;

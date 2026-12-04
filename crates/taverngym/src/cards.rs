@@ -293,10 +293,6 @@ pub struct CardDb {
     /// A hash of the card ids in table order. A `CardId` is a position in this table, so a
     /// saved game is only good for the table it was written with (`Game::check_loaded`).
     pub fingerprint: u64,
-    /// `prefix_fingerprints[k]`: the fingerprint of the first `k + 1` cards. A patch appends
-    /// its new cards, so a state saved with an earlier table (a prefix of this one) still
-    /// means the same cards by every id it holds (`Game::adopt_extended_table`).
-    pub prefix_fingerprints: Vec<u64>,
     cards: Vec<CardDef>,
     by_id: FxMap<String, CardId>,
 }
@@ -404,18 +400,15 @@ impl CardDb {
             .collect();
         // FNV-1a over the ids, each followed by a separator.
         let mut fingerprint = 0xcbf2_9ce4_8422_2325u64;
-        let mut prefix_fingerprints = Vec::with_capacity(raw.cards.len());
         for c in &raw.cards {
             for b in c.id.bytes().chain(std::iter::once(0)) {
                 fingerprint = (fingerprint ^ b as u64).wrapping_mul(0x0100_0000_01b3);
             }
-            prefix_fingerprints.push(fingerprint);
         }
         CardDb {
             client_version: raw.meta.client_version,
             server_patch: raw.meta.server_patch,
             fingerprint,
-            prefix_fingerprints,
             cards,
             by_id,
         }

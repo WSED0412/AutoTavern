@@ -10,10 +10,10 @@ card **effects are not scripted yet**.
   12-bit index allowed. The low 16 bits are now the table index, the instance mark (Eclipse,
   Souvenir Stand, Cubes) moved from bits 12-15 to bits 16-19 with the same encoding, and
   `CardId::COPY` is `0x8_0000`. Every unmarked index is unchanged.
-- **Saved states from the 37.0.3 table still load.** A state whose card table is a prefix of
-  this one (`CardDb::prefix_fingerprints`) gets empty pool entries for the new cards
-  (`Game::adopt_extended_table`, called by `Game.from_json` and `BatchEnv.load`). A marked
-  instance id saved by 1.1.x (bit 15) is not translated to the new layout.
+- **Saved states from 1.1.x do not load** (`check_loaded` refuses another card table): their
+  instance-marked ids use the old 16-bit layout and would read as other cards. The released
+  TavernBench set (`tavernbench/data/eval`) was saved with 37.0.3; its harness test is skipped
+  until the set is rebuilt.
 - **New cards are appended.** `tools/overlays/37.2.json` has a `new_cards` section; they come
   after the 37.0.3 table instead of being sorted in, so no existing CardId moves.
 - **Card table** from the client data diff (HearthSim/hsdata `31b034c` → `79371753`), made by
@@ -32,6 +32,9 @@ card **effects are not scripted yet**.
 
 ## Not done yet
 
+- **About 100 of the 244 shop minions have no script** (the 67 new ones and most of the 41
+  returning ones), so the simulated shop universe leaves them out and bg_advisor skips scenes
+  with them.
 - **Effects** of the new minions, spells, Hero Powers and Timewarped cards. They report
   `implemented() == false` (`debug::card_json` / `catalog_json`), so a caller can refuse a
   scene with them instead of playing them as blank minions.

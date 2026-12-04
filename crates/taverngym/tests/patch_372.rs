@@ -74,22 +74,3 @@ fn unscripted_new_cards_are_not_implemented() {
     assert!(!implemented(cid("BG37_001")));
     assert!(implemented(cid("BG28_300")));
 }
-
-#[test]
-fn a_state_from_the_37_0_3_table_still_loads() {
-    // A game saved before 37.2 appended its cards: the same ids at the same indices, a shorter
-    // pool table. It is widened and accepted; a table that is no prefix is still refused.
-    let old_len = 3983;
-    let mut g = game(37_203);
-    g.pool.counts.truncate(old_len);
-    g.card_table = db().prefix_fingerprints[old_len - 1];
-    assert!(g.check_loaded().is_err());
-    let mut other = g.clone();
-    g.adopt_extended_table();
-    assert!(g.check_loaded().is_ok());
-    assert_eq!(g.pool.counts.len(), db().len());
-    assert_eq!(g.card_table, db().fingerprint);
-    other.card_table ^= 1;
-    other.adopt_extended_table();
-    assert!(other.check_loaded().is_err());
-}

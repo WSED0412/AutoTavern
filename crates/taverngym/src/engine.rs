@@ -141,23 +141,6 @@ impl Game {
     /// Whether this build can play a game that was just read from a saved state: its
     /// configuration is valid and it was written with this card table. A state from another
     /// table would be read as other cards, or panic at the first pool access.
-    /// A state saved with an earlier card table that this one extends (a patch appended new
-    /// cards; every older id keeps its index): widen its pool table with empty entries for
-    /// the new cards and adopt this table, so `check_loaded` accepts it. Other states are left
-    /// as they are.
-    pub fn adopt_extended_table(&mut self) {
-        let d = db();
-        if self.card_table == 0 || self.card_table == d.fingerprint {
-            return;
-        }
-        let len = self.pool.counts.len();
-        if len > 0 && len < d.len() && d.prefix_fingerprints.get(len - 1) == Some(&self.card_table)
-        {
-            self.pool.counts.resize(d.len(), 0);
-            self.card_table = d.fingerprint;
-        }
-    }
-
     pub fn check_loaded(&self) -> Result<(), String> {
         self.cfg.validate()?;
         let d = db();
