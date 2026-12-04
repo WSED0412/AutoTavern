@@ -234,7 +234,7 @@
    "text_zh": "每当一张卡牌被置入你的手牌，使另一个友方海盗获得+2/+2，触发两次。"
   },
   "BG25_HERO_103p": {
-   "text": "Choose a friendly minion. Start of Combat: Destroy it. Once you have space, ___resummon an exact copy.",
+   "text": "Choose a friendly minion. Start of Combat: Destroy it. Once you have space, resummon an exact copy.",
    "text_zh": "选择一个友方随从。战斗开始时：将其消灭。一旦你有空位，重新召唤一个完全相同的复制。"
   },
   "BG26_523": {
@@ -243,7 +243,7 @@
    "keywords_add": [
     "END_OF_TURN_TRIGGER"
    ],
-   "text": "After your hero takes damage, give your Demons +2/+2. At the end of ____your turn, improve this.",
+   "text": "After your hero takes damage, give your Demons +2/+2. At the end of your turn, improve this.",
    "text_zh": "在你的英雄受到伤害后，使你的恶魔获得+2/+2。在你的回合结束时，提升此效果。"
   },
   "BG26_523_G": {
@@ -252,7 +252,7 @@
    "keywords_add": [
     "END_OF_TURN_TRIGGER"
    ],
-   "text": "After your hero takes damage, give your Demons +4/+4. At the end of ____your turn, improve this.",
+   "text": "After your hero takes damage, give your Demons +4/+4. At the end of your turn, improve this.",
    "text_zh": "在你的英雄受到伤害后，使你的恶魔获得+4/+4。在你的回合结束时，提升此效果。"
   },
   "BG26_800_G": {
@@ -842,12 +842,12 @@
   },
   "BG35_602": {
    "hp": 8,
-   "text": "Whenever you summon a Beast, give it +2_Attack and improve this permanently.",
+   "text": "Whenever you summon a Beast, give it +2 Attack and improve this permanently.",
    "text_zh": "每当你召唤野兽时，使其获得+2攻击力并永久提升此效果。"
   },
   "BG35_602_G": {
    "hp": 16,
-   "text": "Whenever you summon a Beast, give it +4_Attack and improve this permanently.",
+   "text": "Whenever you summon a Beast, give it +4 Attack and improve this permanently.",
    "text_zh": "每当你召唤野兽时，使其获得+4攻击力并永久提升此效果。"
   },
   "BG35_814": {
@@ -917,13 +917,13 @@
   "BG36_344": {
    "atk": 8,
    "hp": 8,
-   "text": "After you Discover a card, give your other Pirates +2/+2. (Improved by Golden minions ___you played this game!)",
+   "text": "After you Discover a card, give your other Pirates +2/+2. (Improved by Golden minions you played this game!)",
    "text_zh": "在你发现一张牌后，使你的其他海盗获得+2/+2。（在本局对战中你每使用过一张金色随从牌都会提升！）"
   },
   "BG36_344_G": {
    "atk": 16,
    "hp": 16,
-   "text": "After you Discover a card, give your other Pirates +4/+4. (Improved by Golden minions ___you played this game!)",
+   "text": "After you Discover a card, give your other Pirates +4/+4. (Improved by Golden minions you played this game!)",
    "text_zh": "在你发现一张牌后，使你的其他海盗获得+4/+4。（在本局对战中你每使用过一张金色随从牌都会提升！）"
   },
   "BG36_762": {
@@ -1406,7 +1406,7 @@
    "golden": "BG26_055_G",
    "normal": "",
    "pools": [],
-   "text": "Deathrattle: Give a different friendly Undead \"Deathrattle: Summon a ____Recurring Nightmare.\"",
+   "text": "Deathrattle: Give a different friendly Undead \"Deathrattle: Summon a Recurring Nightmare.\"",
    "text_zh": "亡语：使一个不同的友方亡灵获得“亡语：召唤一个再生梦魇”。",
    "pool_tag": 0,
    "reachable": true
@@ -1880,7 +1880,7 @@
    "golden": "",
    "normal": "BG37_008",
    "pools": [],
-   "text": "Taunt, Resilient Mission: Once this is attacked 5 times, get two random __Golden Demons. (5 left!)@Taunt, Resilient Mission: Once this is attacked 5 times, get two random __Golden Demons. (Done!)",
+   "text": "Taunt, Resilient Mission: Once this is attacked 5 times, get two random Golden Demons. (5 left!)@Taunt, Resilient Mission: Once this is attacked 5 times, get two random Golden Demons. (Done!)",
    "text_zh": "嘲讽。坚韧。使命：一旦本随从被攻击5次，随机获取两张金色恶魔牌。（还剩5次！）@嘲讽。坚韧。使命：一旦本随从被攻击5次，随机获取两张金色恶魔牌。（已完成！）",
    "pool_tag": 0,
    "reachable": true
@@ -1988,7 +1988,7 @@
    "golden": "",
    "normal": "BG37_011",
    "pools": [],
-   "text": "Activate (2): Cast Dragonstorm twice. After you __play a Dragon, refresh this.",
+   "text": "Activate (2): Cast Dragonstorm twice. After you play a Dragon, refresh this.",
    "text_zh": "发动（2）：施放巨龙风暴，触发两次。在你使用一张龙牌后，复原此效果。",
    "pool_tag": 0,
    "reachable": true
@@ -2120,7 +2120,7 @@
    "pools": [
     "minion"
    ],
-   "text": "Deathrattle: Give your Elementals +2/+2. (Improved by each Elemental __you played this game!)",
+   "text": "Deathrattle: Give your Elementals +2/+2. (Improved by each Elemental you played this game!)",
    "text_zh": "亡语：使你的元素获得+2/+2。（在本局对战中，你每使用过一张元素牌都会提升！）",
    "pool_tag": 1,
    "reachable": true
@@ -2146,7 +2146,7 @@
    "golden": "",
    "normal": "BG37_014",
    "pools": [],
-   "text": "Deathrattle: Give your Elementals +2/+2 twice. (Improved by each Elemental __you played this game!)",
+   "text": "Deathrattle: Give your Elementals +2/+2 twice. (Improved by each Elemental you played this game!)",
    "text_zh": "亡语：使你的元素获得+2/+2，触发两次。（在本局对战中，你每使用过一张元素牌都会提升！）",
    "pool_tag": 0,
    "reachable": true
@@ -2284,7 +2284,7 @@
    "pools": [
     "minion"
    ],
-   "text": "Once you have space each combat, summon an Ancestral Automaton. Give it this ___minion's Bonus Keywords.",
+   "text": "Once you have space each combat, summon an Ancestral Automaton. Give it this minion's Bonus Keywords.",
    "text_zh": "每场战斗中，一旦你有空位，召唤一个星元自动机，并使其获得本随从的额外关键词。",
    "pool_tag": 1,
    "reachable": true
@@ -2310,7 +2310,7 @@
    "golden": "",
    "normal": "BG37_018",
    "pools": [],
-   "text": "Once you have space each combat, summon a Golden Ancestral Automaton. Give it this ___minion's Bonus Keywords.",
+   "text": "Once you have space each combat, summon a Golden Ancestral Automaton. Give it this minion's Bonus Keywords.",
    "text_zh": "每场战斗中，一旦你有空位，召唤一个金色星元自动机，并使其获得本随从的额外关键词。",
    "pool_tag": 0,
    "reachable": true
@@ -2338,7 +2338,7 @@
    "pools": [
     "minion"
    ],
-   "text": "After a friendly minion loses Divine Shield, give your minions +1/+1. After you _______Magnetize, improve this.___",
+   "text": "After a friendly minion loses Divine Shield, give your minions +1/+1. After you Magnetize, improve this.",
    "text_zh": "在一个友方随从失去圣盾后，使你的随从获得+1/+1。在你磁力吸附后，提升此效果。",
    "pool_tag": 1,
    "reachable": true
@@ -2364,7 +2364,7 @@
    "golden": "",
    "normal": "BG37_019",
    "pools": [],
-   "text": "After a friendly minion loses Divine Shield, give your minions +2/+2. After you _______Magnetize, improve this.___",
+   "text": "After a friendly minion loses Divine Shield, give your minions +2/+2. After you Magnetize, improve this.",
    "text_zh": "在一个友方随从失去圣盾后，使你的随从获得+2/+2。在你磁力吸附后，提升此效果。",
    "pool_tag": 0,
    "reachable": true
@@ -2472,7 +2472,7 @@
    "golden": "",
    "normal": "BG37_023",
    "pools": [],
-   "text": "At the end of your turn, cast a copy of the left-most Tavern spell in your hand twice ___(targets this if possible).",
+   "text": "At the end of your turn, cast a copy of the left-most Tavern spell in your hand twice (targets this if possible).",
    "text_zh": "在你的回合结束时，施放你手牌中最左边的酒馆法术牌的一张复制，触发两次（尽可能以本随从为目标）。",
    "pool_tag": 0,
    "reachable": true
@@ -2554,7 +2554,7 @@
    "pools": [
     "minion"
    ],
-   "text": "Whenever you buy a card that costs (2) or less, give __your Pirates +4/+4.",
+   "text": "Whenever you buy a card that costs (2) or less, give your Pirates +4/+4.",
    "text_zh": "每当你购买消耗为（2）或以下的牌，使你的海盗获得+4/+4。",
    "pool_tag": 1,
    "reachable": true
@@ -3528,7 +3528,7 @@
    "pools": [
     "minion"
    ],
-   "text": "Divine Shield. Mission: Once 5 friendly minions lose Divine Shield, get two random ______Magnetic Mechs. (5 left!)___@Divine Shield. Mission: Once 5 friendly minions lose Divine Shield, get two random ______Magnetic Mechs. (Done!)___",
+   "text": "Divine Shield. Mission: Once 5 friendly minions lose Divine Shield, get two random Magnetic Mechs. (5 left!) @Divine Shield. Mission: Once 5 friendly minions lose Divine Shield, get two random Magnetic Mechs. (Done!)",
    "text_zh": "圣盾。使命：一旦5个友方随从失去圣盾，随机获取两张磁力机械牌。（还剩5个！）@圣盾。使命：一旦5个友方随从失去圣盾，随机获取两张磁力机械牌。（已完成！）",
    "pool_tag": 1,
    "reachable": true
@@ -3555,7 +3555,7 @@
    "golden": "",
    "normal": "BG37_180",
    "pools": [],
-   "text": "Divine Shield. Mission: Once 5 friendly minions lose Divine Shield, get four random ______Magnetic Mechs. (5 left!)___@Divine Shield. Mission: Once 5 friendly minions lose Divine Shield, get four random ______Magnetic Mechs. (Done!)___",
+   "text": "Divine Shield. Mission: Once 5 friendly minions lose Divine Shield, get four random Magnetic Mechs. (5 left!) @Divine Shield. Mission: Once 5 friendly minions lose Divine Shield, get four random Magnetic Mechs. (Done!)",
    "text_zh": "圣盾。使命：一旦5个友方随从失去圣盾，随机获取四张磁力机械牌。（还剩5个！）@圣盾。使命：一旦5个友方随从失去圣盾，随机获取四张磁力机械牌。（已完成！）",
    "pool_tag": 0,
    "reachable": true
@@ -4265,7 +4265,7 @@
    "pools": [
     "minion"
    ],
-   "text": "Mission: Once this deals 60 damage, get a random __Tier 7 minion. (60 left!)@Mission: Once this deals 60 damage, get a random __Tier 7 minion. (Done!)",
+   "text": "Mission: Once this deals 60 damage, get a random Tier 7 minion. (60 left!)@Mission: Once this deals 60 damage, get a random Tier 7 minion. (Done!)",
    "text_zh": "使命：一旦本随从造成60点伤害，随机获取一张等级7的随从牌。（还剩60点！）@使命：一旦本随从造成60点伤害，随机获取一张等级7的随从牌。（已完成！）",
    "pool_tag": 1,
    "reachable": true
@@ -4291,7 +4291,7 @@
    "golden": "",
    "normal": "BG37_324",
    "pools": [],
-   "text": "Mission: Once this deals 60 damage, get two random __Tier 7 minions. (60 left!)@Mission: Once this deals 60 damage, get two random __Tier 7 minions. (Done!)",
+   "text": "Mission: Once this deals 60 damage, get two random Tier 7 minions. (60 left!)@Mission: Once this deals 60 damage, get two random Tier 7 minions. (Done!)",
    "text_zh": "使命：一旦本随从造成60点伤害，随机获取两张等级7的随从牌。（还剩60点！）@使命：一旦本随从造成60点伤害，随机获取两张等级7的随从牌。（已完成！）",
    "pool_tag": 0,
    "reachable": true
@@ -4713,7 +4713,7 @@
    "golden": "",
    "normal": "BG37_510",
    "pools": [],
-   "text": "Avenge (4): Deal damage equal to this minion's Attack to the highest-Health ___enemy minion, twice.",
+   "text": "Avenge (4): Deal damage equal to this minion's Attack to the highest-Health enemy minion, twice.",
    "text_zh": "复仇（4）：对生命值最高的敌方随从造成等同于本随从攻击力的伤害，触发两次。",
    "pool_tag": 0,
    "reachable": true
@@ -4767,7 +4767,7 @@
    "golden": "",
    "normal": "BG37_512",
    "pools": [],
-   "text": "Reborn. Activate (0): Discard a card to give your 2 left-most Aberrations __Reborn until next turn.",
+   "text": "Reborn. Activate (0): Discard a card to give your 2 left-most Aberrations Reborn until next turn.",
    "text_zh": "复生。发动（{0}）：弃掉一张牌，使你最左边的2个畸变怪获得直到下回合的复生。",
    "pool_tag": 0,
    "reachable": true
@@ -4851,7 +4851,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "Deathrattle: Discard your 2 right-most cards to summon __a Timewarped Replicator.",
+   "text": "Deathrattle: Discard your 2 right-most cards to summon a Timewarped Replicator.",
    "text_zh": "亡语：弃掉你最右边的2张牌以召唤一个时空扭曲复制者。",
    "pool_tag": 0,
    "reachable": true
@@ -5121,7 +5121,7 @@
    "pools": [
     "minion"
    ],
-   "text": "Battlecry: Give a minion in your hand +6/+6. (Improved by Tavern spells __you've cast this turn!)",
+   "text": "Battlecry: Give a minion in your hand +6/+6. (Improved by Tavern spells you've cast this turn!)",
    "text_zh": "战吼：使你手牌中的一张随从牌获得+6/+6。（在本回合中你每施放过一个酒馆法术都会提升！）",
    "pool_tag": 1,
    "reachable": true
@@ -5147,7 +5147,7 @@
    "golden": "",
    "normal": "BG37_864",
    "pools": [],
-   "text": "Battlecry: Give a minion in your hand +12/+12. (Improved by Tavern spells __you've cast this turn!)",
+   "text": "Battlecry: Give a minion in your hand +12/+12. (Improved by Tavern spells you've cast this turn!)",
    "text_zh": "战吼：使你手牌中的一张随从牌获得+12/+12。（在本回合中你每施放过一个酒馆法术都会提升！）",
    "pool_tag": 0,
    "reachable": true
@@ -5275,7 +5275,7 @@
    "pools": [
     "minion"
    ],
-   "text": "Whenever a friendly Deathrattle minion dies, your Undead have +2 Attack this _______game (wherever they are).___",
+   "text": "Whenever a friendly Deathrattle minion dies, your Undead have +2 Attack this game (wherever they are).",
    "text_zh": "每当一个友方亡语随从死亡，你的亡灵在本局对战中拥有+2攻击力（无论它们在哪）。",
    "pool_tag": 1,
    "reachable": true
@@ -5301,7 +5301,7 @@
    "golden": "",
    "normal": "BG37_876",
    "pools": [],
-   "text": "Whenever a friendly Deathrattle minion dies, your Undead have +4 Attack this _______game (wherever they are).___",
+   "text": "Whenever a friendly Deathrattle minion dies, your Undead have +4 Attack this game (wherever they are).",
    "text_zh": "每当一个友方亡语随从死亡，你的亡灵在本局对战中拥有+4攻击力（无论它们在哪）。",
    "pool_tag": 0,
    "reachable": true
@@ -5881,7 +5881,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "Battlecry, Deathrattle, and Rally: Get a Lockbox. If you already have one, it opens __ 1 turn sooner instead.",
+   "text": "Battlecry, Deathrattle, and Rally: Get a Lockbox. If you already have one, it opens 1 turn sooner instead.",
    "text_zh": "战吼，亡语，进击：获取一张上锁宝箱。如果你已有宝箱，改为使其提前1回合打开。",
    "pool_tag": 0,
    "reachable": true
@@ -5911,7 +5911,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "Battlecry, Deathrattle, and Rally: Get a Lockbox. If you already have one, it opens __ 2 turns sooner instead.",
+   "text": "Battlecry, Deathrattle, and Rally: Get a Lockbox. If you already have one, it opens 2 turns sooner instead.",
    "text_zh": "战吼，亡语，进击：获取一张上锁宝箱。如果你已有宝箱，改为使其提前2回合打开。",
    "pool_tag": 0,
    "reachable": true
@@ -6991,7 +6991,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "Activate (1): Get 3 random Tavern spells. After you cast one, discard the others.@Activate (1): Get 3 random Tavern spells. After you cast or Pass one, discard the others._",
+   "text": "Activate (1): Get 3 random Tavern spells. After you cast one, discard the others.@Activate (1): Get 3 random Tavern spells. After you cast or Pass one, discard the others.",
    "text_zh": "发动（1）：随机获取3张酒馆法术牌，在你施放其中一个后，弃掉其余的。@发动（1）：随机获取3张酒馆法术牌，在你施放或传递其中一个后，弃掉其余的。",
    "pool_tag": 0,
    "reachable": true
@@ -8108,7 +8108,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "Deathrattle: Give your other minions +3 Health. (Improves permanently ___after this gains Attack!)",
+   "text": "Deathrattle: Give your other minions +3 Health. (Improves permanently after this gains Attack!)",
    "text_zh": "亡语：使你的其他随从获得+3生命值。（在本随从获得攻击力后永久提升！）",
    "pool_tag": 0,
    "reachable": true
@@ -8137,7 +8137,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "Deathrattle: Give your other minions +6 Health. (Improves permanently ___after this gains Attack!)",
+   "text": "Deathrattle: Give your other minions +6 Health. (Improves permanently after this gains Attack!)",
    "text_zh": "亡语：使你的其他随从获得+6生命值。（在本随从获得攻击力后永久提升！）",
    "pool_tag": 0,
    "reachable": true
@@ -8193,7 +8193,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "Deathrattle: Give a different friendly Undead \"Deathrattle: Summon a Golden ____Timewarped Nightmare.\"",
+   "text": "Deathrattle: Give a different friendly Undead \"Deathrattle: Summon a Golden Timewarped Nightmare.\"",
    "text_zh": "亡语：使一个不同的友方亡灵获得“亡语：召唤一个金色时空扭曲梦魇”。",
    "pool_tag": 0,
    "reachable": true
@@ -8273,7 +8273,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "Activate (0): Destroy another friendly minion to gain \"Deathrattle: Summon that ___minion\" until next turn.",
+   "text": "Activate (0): Destroy another friendly minion to gain \"Deathrattle: Summon that minion\" until next turn.",
    "text_zh": "发动（{0}）：消灭另一个友方随从。直到下回合，获得“亡语：召唤该随从”。",
    "pool_tag": 0,
    "reachable": true
@@ -8321,7 +8321,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "Activate (0): Get a plain copy of a random friendly minion (except ___Timewarped minions).",
+   "text": "Activate (0): Get a plain copy of a random friendly minion (except Timewarped minions).",
    "text_zh": "发动（{0}）：获取一个随机友方随从的一张原始版复制（时空扭曲随从除外）。",
    "pool_tag": 0,
    "reachable": true
@@ -8345,7 +8345,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "Activate (0): Get 2 plain copies of a random friendly minion (except ___Timewarped minions).",
+   "text": "Activate (0): Get 2 plain copies of a random friendly minion (except Timewarped minions).",
    "text_zh": "发动（{0}）：获取一个随机友方随从的2张原始版复制（时空扭曲随从除外）。",
    "pool_tag": 0,
    "reachable": true
@@ -8783,7 +8783,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "Activate (3): Discover a minion of your most common type from Tier 4 or ___above with a Dark Gift.",
+   "text": "Activate (3): Discover a minion of your most common type from Tier 4 or above with a Dark Gift.",
    "text_zh": "发动（3）：发现一张等级4或以上的具有黑暗之赐的你多数随从的类型的随从牌。",
    "pool_tag": 0,
    "reachable": true
@@ -8807,7 +8807,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "Activate (3): Discover two minions of your most common type from Tier 4 or ___above with Dark Gifts.",
+   "text": "Activate (3): Discover two minions of your most common type from Tier 4 or above with Dark Gifts.",
    "text_zh": "发动（3）：发现两张等级4或以上的具有黑暗之赐的你多数随从的类型的随从牌。",
    "pool_tag": 0,
    "reachable": true
@@ -8888,7 +8888,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "Deathrattle: Give a friendly minion of each type +2/+2 permanently. Improves after you ___play a minion with no type.",
+   "text": "Deathrattle: Give a friendly minion of each type +2/+2 permanently. Improves after you play a minion with no type.",
    "text_zh": "亡语：使每个类型的各一个友方随从永久获得+2/+2。在你使用没有类型的随从牌后提升此效果。",
    "pool_tag": 0,
    "reachable": true
@@ -8917,7 +8917,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "Deathrattle: Give a friendly minion of each type +4/+4 permanently. Improves after you ___play a minion with no type.",
+   "text": "Deathrattle: Give a friendly minion of each type +4/+4 permanently. Improves after you play a minion with no type.",
    "text_zh": "亡语：使每个类型的各一个友方随从永久获得+4/+4。在你使用没有类型的随从牌后提升此效果。",
    "pool_tag": 0,
    "reachable": true
@@ -8943,7 +8943,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "When you sell this, Discover a Tier 2 minion with a Dark Gift. ___(Improves each turn!)",
+   "text": "When you sell this, Discover a Tier 2 minion with a Dark Gift. (Improves each turn!)",
    "text_zh": "当你出售本随从时，发现一张具有黑暗之赐的等级2的随从牌。（每回合都会提升！）",
    "pool_tag": 0,
    "reachable": true
@@ -8969,7 +8969,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "When you sell this, Discover two Tier 2 minions with Dark Gifts. ___(Improves each turn!)",
+   "text": "When you sell this, Discover two Tier 2 minions with Dark Gifts. (Improves each turn!)",
    "text_zh": "当你出售本随从时，发现两张具有黑暗之赐的等级2的随从牌。（每回合都会提升！）",
    "pool_tag": 0,
    "reachable": true
@@ -9267,7 +9267,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "Whenever you play a card, give friendly minions of its __Tier or higher +2/+2.",
+   "text": "Whenever you play a card, give friendly minions of its Tier or higher +2/+2.",
    "text_zh": "每当你使用一张牌时，使等级与其相同或更高的友方随从获得+2/+2。",
    "pool_tag": 0,
    "reachable": true
@@ -9295,7 +9295,7 @@
    "pools": [
     "timewarp"
    ],
-   "text": "Whenever you play a card, give friendly minions of its __Tier or higher +4/+4.",
+   "text": "Whenever you play a card, give friendly minions of its Tier or higher +4/+4.",
    "text_zh": "每当你使用一张牌时，使等级与其相同或更高的友方随从获得+4/+4。",
    "pool_tag": 0,
    "reachable": true
@@ -9768,7 +9768,7 @@
    "golden": "",
    "normal": "",
    "pools": [],
-   "text": "If you control another Murloc, Discover a_Murloc.",
+   "text": "If you control another Murloc, Discover a Murloc.",
    "text_zh": "如果你控制着其他鱼人，发现一张鱼人牌。",
    "pool_tag": 0,
    "reachable": true

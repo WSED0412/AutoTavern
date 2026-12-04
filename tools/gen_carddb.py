@@ -45,6 +45,8 @@ TAG_RE = re.compile(r"<[^>]+>")
 
 def clean(text):
     t = TAG_RE.sub("", text or "").replace("[x]", "").replace("\xa0", " ")
+    # "_" pads an [x] text's lines like a non-breaking space ("+2_Attack", "___you played").
+    t = t.replace("_", " ")
     # A hyphenated word broken over two lines ("highest-\nAttack") is joined back with a
     # single space, any other line break becomes a space; runs of spaces collapse.
     t = t.replace("-\n", "- ").replace("\n", " ")
