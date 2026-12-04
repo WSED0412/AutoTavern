@@ -28,6 +28,8 @@
    "BG34_Giant_066_G",
    "BG34_Giant_202",
    "BG34_Giant_202_G",
+   "BG34_Giant_209",
+   "BG34_Giant_209_G",
    "BG34_Giant_300",
    "BG34_Giant_300_G",
    "BG34_Giant_581",
@@ -54,6 +56,8 @@
    "BG36_762_G",
    "BG36_763",
    "BG36_763_G",
+   "BG36_854",
+   "BG36_854_G",
    "BGFYM_000",
    "BGFYM_000_G",
    "BGFYM_002t",
@@ -647,14 +651,12 @@
   "BG34_Giant_209": {
    "cost": 2,
    "text": "At the end of your turn, cast Repair Job on adjacent Mechs.",
-   "text_zh": "在你的回合结束时，对相邻的机械施放维修作业。",
-   "reworked": true
+   "text_zh": "在你的回合结束时，对相邻的机械施放维修作业。"
   },
   "BG34_Giant_209_G": {
    "cost": 2,
    "text": "At the end of your turn, cast Repair Job on adjacent Mechs twice.",
-   "text_zh": "在你的回合结束时，对相邻的机械施放维修作业，触发两次。",
-   "reworked": true
+   "text_zh": "在你的回合结束时，对相邻的机械施放维修作业，触发两次。"
   },
   "BG34_Giant_300": {
    "hp": 6,
@@ -944,8 +946,7 @@
     "BATTLECRY"
    ],
    "text": "Taunt Battlecry and Deathrattle: Get a Repair Job.",
-   "text_zh": "嘲讽。战吼，亡语：获取一张维修作业。",
-   "reworked": true
+   "text_zh": "嘲讽。战吼，亡语：获取一张维修作业。"
   },
   "BG36_854_G": {
    "tier": 4,
@@ -954,8 +955,7 @@
     "BATTLECRY"
    ],
    "text": "Taunt Battlecry and Deathrattle: Get 2 Repair Jobs.",
-   "text_zh": "嘲讽。战吼，亡语：获取2张维修作业。",
-   "reworked": true
+   "text_zh": "嘲讽。战吼，亡语：获取2张维修作业。"
   },
   "BG36_MagicItem_307": {
    "cost": 1

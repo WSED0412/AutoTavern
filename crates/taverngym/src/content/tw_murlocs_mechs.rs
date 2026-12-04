@@ -182,12 +182,17 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Sensei: at the end of your turn, give adjacent Mechs +3/+3 (+6/+6).
+        // Timewarped Sensei (37.2): at the end of your turn, cast Repair Job on adjacent Mechs
+        // (golden: twice).
         (
             "BG34_Giant_209",
             Script {
                 end_of_turn: Some(|c, me| {
-                    buff_adjacent(c, me, |m| m.is(Races::MECH), 3 * me.g(), 3 * me.g());
+                    for _ in 0..me.g() {
+                        for t in super::s37_mechs::adjacent_mechs(c, me.eid) {
+                            super::s37_mechs::repair_job(c, me.side, t);
+                        }
+                    }
                 }),
                 ..E
             },

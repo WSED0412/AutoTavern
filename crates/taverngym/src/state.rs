@@ -546,6 +546,9 @@ pub struct PlayerStats {
     pub tavern_low_atk: i32,
     #[serde(default)]
     pub tavern_low_hp: i32,
+    /// Ancestral Automatons summoned this game (37.2).
+    #[serde(default)]
+    pub automatons_summoned: i32,
     /// Future Fighter: Battlecry minions still to buy at (1) less, one discount each.
     #[serde(default)]
     pub battlecry_discounts: i32,

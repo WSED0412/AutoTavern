@@ -84,6 +84,8 @@ pub enum Event {
     ShieldLost {
         side: Side,
         eid: EntityId,
+        /// The damage the breaking shield prevented (0 when not from damage).
+        prevented: i32,
     },
     Died {
         side: Side,

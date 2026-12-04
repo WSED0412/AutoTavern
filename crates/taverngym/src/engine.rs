@@ -928,6 +928,12 @@ impl<'g> Ctx<'g> {
         if aura != (0, 0) {
             self.buff(eid, aura.0, aura.1);
         }
+        // Ancestral Automaton (37.2): counted this game; `counter` 1 marks one that was
+        // summoned itself ("each other Automaton").
+        if db().normal_of(self.boards[side][pos].card) == crate::cardid!("BG_TTN_401") {
+            self.boards[side][pos].counter = 1;
+            self.bump_player_stat(side, |st| st.automatons_summoned += 1);
+        }
         let name = self.boards[side][pos].name();
         let who = self.who(side);
         self.g.log(|| format!("{who} summons {name} at {pos}"));
@@ -1803,7 +1809,11 @@ impl<'g> Ctx<'g> {
             m.shield_hits = m.shield_hits.saturating_sub(1);
             if m.shield_hits == 0 {
                 m.remove(Kw::DIVINE_SHIELD);
-                self.emit(Event::ShieldLost { side, eid: target });
+                self.emit(Event::ShieldLost {
+                    side,
+                    eid: target,
+                    prevented: amount,
+                });
             }
             return 0;
         }
@@ -5083,6 +5093,11 @@ fn bonus_of(
     } else if normal == ids.paradox_t6 {
         atk += 4 * g * (st.battlecries_triggered as i64);
         hp += 4 * g * (st.battlecries_triggered as i64);
+    } else if normal == crate::cardid!("BG_TTN_401") {
+        // Ancestral Automaton (37.2): +3/+2 (+6/+4) per other Automaton summoned this game.
+        let n = (st.automatons_summoned as i64 - i64::from(m.counter > 0)).max(0);
+        atk += 3 * g * n;
+        hp += 2 * g * n;
     } else if normal == crate::cardid!("BG37_007") {
         // Pain Promoter (37.2): +1/+2 (+2/+4) for each damage your hero has taken this game.
         atk += g * (st.hero_damage_taken as i64);
