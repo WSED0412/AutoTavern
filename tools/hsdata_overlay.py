@@ -45,6 +45,8 @@ POOL_TAGS = {"minion": "IS_BACON_POOL_MINION", "hero": "BACON_HERO_CAN_BE_DRAFTE
              "spell": "IS_BACON_POOL_SPELL", "trinket": "BACON_TRINKET",
              "timewarp": "BACON_TIMEWARPED"}
 PLACEHOLDER = re.compile(r"\{\d+\}")
+SCRIPT_NUM = re.compile(r"\{(\d+)\}")
+PLURAL = re.compile(r"(\d+)(\s*)\|4\(([^,()]*),\s*([^()]*)\)")
 
 
 def load(path):
@@ -94,8 +96,18 @@ def races_of(e, race_tags):
     return out
 
 
+def resolve(text, tags):
+    """Fill {n} from the card's TAG_SCRIPT_DATA_NUM_(n+1), as the client does, and pick the
+    plural form of "N |4(time, times)". Placeholders without a number tag stay."""
+    def num(m):
+        return tags.get(f"TAG_SCRIPT_DATA_NUM_{int(m.group(1)) + 1}") or m.group(0)
+    text = SCRIPT_NUM.sub(num, text)
+    return PLURAL.sub(lambda m: m.group(1) + m.group(2)
+                      + (m.group(3) if m.group(1) == "1" else m.group(4)), text)
+
+
 def text_of(e, loc):
-    return clean(e["loc"].get("CARDTEXT", {}).get(loc, ""))
+    return clean(resolve(e["loc"].get("CARDTEXT", {}).get(loc, ""), e["tags"]))
 
 
 def keywords_of(e, vocab, kind):
@@ -114,6 +126,12 @@ def main():
     ap.add_argument("--table", default=str(OUT))
     ap.add_argument("--zhtw", help="also write Traditional Chinese names of new/renamed cards")
     a = ap.parse_args()
+    dst = ROOT / "tools" / "overlays" / f"{a.version}.json"
+    # Cards whose script was updated for this patch: listed in the overlay's meta.rescripted
+    # (kept across runs) and not flagged "reworked" again.
+    rescripted = set()
+    if dst.exists():
+        rescripted = set(json.loads(dst.read_text(encoding="utf-8"))["meta"].get("rescripted", []))
 
     old, new = load(a.old), load(a.new)
     race_tags = {r.get("race"): r.get("tag") for r in ET.parse(a.racemap).getroot().iter("Race")}
@@ -164,7 +182,11 @@ def main():
         # Effect changed: its script plays the old card. (TRIGGER_VISUAL is only the client's
         # icon.)
         behaviour = (kn ^ ko) - {"TRIGGER_VISUAL"}
-        if text_of(o, "enUS") != text_of(n, "enUS") or behaviour:
+        # A changed text whose new wording the table already has (a 37.0.3 server hotfix
+        # such as Felboar's) is no rework.
+        new_text = text_of(n, "enUS")
+        text_changed = text_of(o, "enUS") != new_text and c["text"] != new_text
+        if (text_changed or behaviour) and cid not in rescripted:
             ch["reworked"] = True
         if ch:
             changes[cid] = ch
@@ -235,12 +257,12 @@ def main():
             "server_patch": a.version,
             "hsdata_commit": a.hsdata_commit,
             "unresolved_texts": sorted(unresolved),
+            "rescripted": sorted(rescripted),
         },
         "cards": dict(sorted(changes.items())),
         "pools": dict(sorted(pools.items())),
         "new_cards": new_cards,
     }
-    dst = ROOT / "tools" / "overlays" / f"{a.version}.json"
     # Bytes, so the file has LF line ends on Windows too.
     dst.write_bytes((json.dumps(overlay, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
     kinds = {}

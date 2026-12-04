@@ -276,7 +276,7 @@ def apply_overlay(db, overlay):
             c["pools"] = [x for x in c["pools"] if x != pool]
             if pool == "minion":
                 c["pool_tag"] = 0
-    db["meta"].update({k: v for k, v in overlay["meta"].items() if k != "unresolved_texts"})
+    db["meta"].update({k: v for k, v in overlay["meta"].items() if k not in ("unresolved_texts", "rescripted")})
     db["meta"]["count"] = len(db["cards"])
     return db
 
