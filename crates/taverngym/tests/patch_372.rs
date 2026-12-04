@@ -1,7 +1,8 @@
 //! 37.2 client data (build 258741, Season 15): the card table passes 4096 entries, so CardId is
 //! 32 bits wide; new cards are appended after the 37.0.3 table without moving any older index.
-//! Card effects of the new content are not scripted yet: such cards report `implemented() ==
-//! false`, which bg_advisor uses to skip a combat instead of playing them as blank minions.
+//! A card whose effect is not scripted (Squirky, Timewarped Holmes, ...) reports
+//! `implemented() == false`, which bg_advisor uses to skip a combat instead of playing it as a
+//! blank minion.
 mod common;
 use common::*;
 use taverngym::script::implemented;
@@ -73,4 +74,21 @@ fn unscripted_new_cards_are_not_implemented() {
     // implemented.
     assert!(!implemented(cid("BG37_862")));
     assert!(implemented(cid("BG28_300")));
+}
+
+#[test]
+fn ucha_monkey_is_improved_by_the_base_per_tavern_spell() {
+    // A logged game: U'cha's counter rose 52, 54, 56, 58 with each Tavern spell, and its Monkey
+    // came out 56/56. "Summon a 2/2 (4/4) Monkey. (Improved by each Tavern spell...)"
+    for (id, k) in [("BG37_330", 1), ("BG37_330_G", 2)] {
+        let mut g = game(37_330);
+        set_board(&mut g, 0, &[id]);
+        g.players[0].stats.tavern_spells_cast = 27;
+        let mut c = combat_ctx(&mut g);
+        let e = c.boards[0][0].eid;
+        c.destroy(e);
+        c.resolve_deaths();
+        let m = &c.boards[0][0];
+        assert_eq!((m.atk, m.hp), (56 * k, 56 * k), "{id}");
+    }
 }

@@ -178,14 +178,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // U'cha the Mighty: Deathrattle: summon a 2/2 (4/4) Monkey, +1/+1 (+2/+2) for each
-        // Tavern spell cast this game (assumed step: the text's base amount per spell is not
-        // in the data).
+        // U'cha the Mighty: Deathrattle: summon a 2/2 (4/4) Monkey, improved by the base for each
+        // Tavern spell cast this game (2026-12-04 log: its counter rose 52, 54, 56, 58 per
+        // spell).
         (
             "BG37_330",
             Script {
                 deathrattle: Some(|c, me| {
-                    let k = me.g() * (2 + spells_cast(c, me.side));
+                    let k = 2 * me.g() * (1 + spells_cast(c, me.side));
                     let pos = if me.pos == 0 && c.on_board(me.eid) {
                         c.pos_right_of(me.eid)
                     } else {
@@ -196,7 +196,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     c.summon(me.side, pos, m);
                 }),
                 shown: Some(|c, sh| {
-                    let k = sh.g() * (2 + spells_cast(c, sh.side));
+                    let k = 2 * sh.g() * (1 + spells_cast(c, sh.side));
                     vec![k, k]
                 }),
                 ..E
