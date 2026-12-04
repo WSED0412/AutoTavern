@@ -3,6 +3,8 @@
 Output: crates/taverngym/data/cards.json (embedded into the Rust engine at compile time).
 Run:    python tools/gen_carddb.py          (write)
         python tools/gen_carddb.py --check  (exit 1 if the committed file is stale)
+        python tools/gen_carddb.py --table OVERLAY.json
+            (no bundle: apply one new overlay on top of the committed cards.json)
 
 Only game-relevant categories are exported; enchantments, cosmetics, anomalies and quest
 objects stay in the bundle. Pool membership comes from rules/current_ruleset.json and the
@@ -21,9 +23,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = Path(os.environ.get("TAVERNGYM_BUNDLE", ROOT / "content_pack"))
 OUT = ROOT / "crates" / "taverngym" / "data" / "cards.json"
-# Patch overlays (37.0.2, then the 37.0.3 server hotfix) on top of the read-only 253216 / 36.6.1
-# resource pack, applied in order.
-OVERLAYS = [ROOT / "tools" / "overlays" / f"{v}.json" for v in ("37.0.2", "37.0.3")]
+# Patch overlays (37.0.2, the 37.0.3 server hotfix, then 37.2) on top of the read-only
+# 253216 / 36.6.1 resource pack, applied in order.
+OVERLAYS = [ROOT / "tools" / "overlays" / f"{v}.json" for v in ("37.0.2", "37.0.3", "37.2")]
 
 KINDS = {
     "minion": "minion",
@@ -241,7 +243,14 @@ def render(db):
 
 
 def apply_overlay(db, overlay):
-    """Apply a patch overlay (tools/overlays/*.json) on top of the read-only resource pack: per-card field changes, pool changes, gift windows."""
+    """Apply a patch overlay (tools/overlays/*.json) on top of the read-only resource pack:
+    per-card field changes, pool changes, gift windows, and new cards. New cards are appended
+    after the existing entries (not sorted in), so every existing CardId keeps its index."""
+    known = {c["id"] for c in db["cards"]}
+    for c in overlay.get("new_cards", []):
+        if c["id"] not in known:
+            db["cards"].append(dict(c))
+            known.add(c["id"])
     by_id = {c["id"]: c for c in db["cards"]}
     for cid, fields in overlay["cards"].items():
         c = by_id[cid]
@@ -267,7 +276,8 @@ def apply_overlay(db, overlay):
             c["pools"] = [x for x in c["pools"] if x != pool]
             if pool == "minion":
                 c["pool_tag"] = 0
-    db["meta"].update(overlay["meta"])
+    db["meta"].update({k: v for k, v in overlay["meta"].items() if k != "unresolved_texts"})
+    db["meta"]["count"] = len(db["cards"])
     return db
 
 
@@ -279,6 +289,17 @@ def finish(db):
 
 def main():
     global BUNDLE
+    if "--table" in sys.argv:
+        # No bundle: the committed table already holds every earlier overlay.
+        overlay = Path(sys.argv[sys.argv.index("--table") + 1])
+        db = json.loads(OUT.read_text(encoding="utf-8"))
+        db = finish(apply_overlay(db, json.loads(overlay.read_text(encoding="utf-8"))))
+        db["meta"]["overlay"] = " + ".join(f"tools/overlays/{o.name}" for o in OVERLAYS
+                                           if o.exists())
+        text = render(db)
+        OUT.write_bytes(text.encode("utf-8"))  # LF on every platform
+        print(f"wrote {OUT} ({len(db['cards'])} cards, {len(text) // 1024} KiB)")
+        return
     if "--bundle" in sys.argv:
         BUNDLE = Path(sys.argv[sys.argv.index("--bundle") + 1])
     if not (BUNDLE / "data" / "catalogue.jsonl").is_file():
@@ -295,7 +316,7 @@ def main():
             sys.exit(1)
         print("cards.json up to date")
         return
-    OUT.write_text(text, encoding="utf-8")
+    OUT.write_bytes(text.encode("utf-8"))  # LF on every platform
     print(f"wrote {OUT} ({len(text) // 1024} KiB)")
 
 

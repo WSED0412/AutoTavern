@@ -363,7 +363,8 @@ impl BatchEnv {
         if i >= self.episodes.len() {
             return Err(format!("game {i} out of range"));
         }
-        let e: Episode = serde_json::from_str(json).map_err(|e| e.to_string())?;
+        let mut e: Episode = serde_json::from_str(json).map_err(|e| e.to_string())?;
+        e.game.adopt_extended_table();
         e.game.check_loaded()?;
         if e.finished.len() != self.controlled.len() {
             return Err(format!(

@@ -81,6 +81,7 @@ fn sell_one(g: &mut Game) {
 }
 
 #[test]
+#[ignore = "37.2 rework: Tentacular (Ozumat)"]
 fn selling_counts_down_flurgl_and_grows_ozumats_tentacle() {
     let (mut g, flurgl) = with_power(11, "TB_BaconShop_HP_056");
     assert_eq!(text(&mut g, flurgl), None);

@@ -139,9 +139,10 @@ impl PyGame {
     }
     #[staticmethod]
     fn from_json(py: Python<'_>, s: &str) -> PyResult<Self> {
-        let g: Game = py
+        let mut g: Game = py
             .detach(|| serde_json::from_str(s))
             .map_err(|e: serde_json::Error| PyValueError::new_err(e.to_string()))?;
+        g.adopt_extended_table();
         // A state written with another card table or an impossible configuration is
         // refused here instead of failing at the first step.
         g.check_loaded().map_err(PyValueError::new_err)?;
@@ -389,7 +390,7 @@ fn card_info(index: usize) -> PyResult<(String, String, String, u8)> {
     if index == 0 || index > db().len() {
         return Err(PyValueError::new_err("bad card index"));
     }
-    let c = db().get(taverngym::cards::CardId((index - 1) as u16));
+    let c = db().get(taverngym::cards::CardId((index - 1) as u32));
     Ok((c.id.clone(), c.name.clone(), c.name_zh.clone(), c.tier))
 }
 
