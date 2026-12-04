@@ -217,7 +217,10 @@ impl Game {
 
 fn run(ctx: &mut Ctx, initialize: bool) -> CombatOutcome {
     if initialize {
+        // 37.2: "when you have space in combat" triggers after every Start of Combat effect.
+        ctx.in_start_of_combat = true;
         start_of_combat(ctx);
+        ctx.in_start_of_combat = false;
         ctx.flush_waiting();
     }
     ctx.frame();
@@ -634,7 +637,13 @@ pub fn do_attack(ctx: &mut Ctx, side: Side, attacker: EntityId, defender: Entity
     ctx.defer_hits = true;
     let venom = ctx.minion(attacker).is_some_and(|m| m.has(Kw::VENOMOUS));
     ctx.keep_venom = cleave && venom;
-    let mut dealt = ctx.damage(attacker, defender, atk_a);
+    // Resilient: the attacked minion takes half damage, rounded up.
+    let to_defender = if ctx.minion(defender).is_some_and(|m| m.has(Kw::RESILIENT)) {
+        (atk_a + 1) / 2
+    } else {
+        atk_a
+    };
+    let mut dealt = ctx.damage(attacker, defender, to_defender);
     for n in splash {
         dealt = dealt.saturating_add(ctx.damage(attacker, n, atk_a));
     }

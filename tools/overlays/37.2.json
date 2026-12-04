@@ -1674,7 +1674,9 @@
     "DEMON"
    ],
    "assoc": [],
-   "keywords": [],
+   "keywords": [
+    "RESILIENT"
+   ],
    "golden": "BG37_005_G",
    "normal": "",
    "pools": [
@@ -1700,7 +1702,9 @@
     "DEMON"
    ],
    "assoc": [],
-   "keywords": [],
+   "keywords": [
+    "RESILIENT"
+   ],
    "golden": "",
    "normal": "BG37_005",
    "pools": [],
@@ -1725,6 +1729,7 @@
    ],
    "assoc": [],
    "keywords": [
+    "RESILIENT",
     "TRIGGER_VISUAL"
    ],
    "golden": "BG37_006_G",
@@ -1753,6 +1758,7 @@
    ],
    "assoc": [],
    "keywords": [
+    "RESILIENT",
     "TRIGGER_VISUAL"
    ],
    "golden": "",
@@ -1833,6 +1839,7 @@
    ],
    "assoc": [],
    "keywords": [
+    "RESILIENT",
     "TAUNT",
     "TRIGGER_VISUAL"
    ],
@@ -1862,6 +1869,7 @@
    ],
    "assoc": [],
    "keywords": [
+    "RESILIENT",
     "TAUNT",
     "TRIGGER_VISUAL"
    ],
@@ -6749,7 +6757,9 @@
     "DEMON"
    ],
    "assoc": [],
-   "keywords": [],
+   "keywords": [
+    "RESILIENT"
+   ],
    "golden": "BG37_Giant_502_G",
    "normal": "",
    "pools": [
@@ -6775,7 +6785,9 @@
     "DEMON"
    ],
    "assoc": [],
-   "keywords": [],
+   "keywords": [
+    "RESILIENT"
+   ],
    "golden": "",
    "normal": "BG37_Giant_502",
    "pools": [
@@ -7410,7 +7422,8 @@
    ],
    "assoc": [],
    "keywords": [
-    "MAGNETIC"
+    "MAGNETIC",
+    "RESILIENT"
    ],
    "golden": "BG37_Giant_532_G",
    "normal": "",
@@ -7438,7 +7451,8 @@
    ],
    "assoc": [],
    "keywords": [
-    "MAGNETIC"
+    "MAGNETIC",
+    "RESILIENT"
    ],
    "golden": "",
    "normal": "BG37_Giant_532",

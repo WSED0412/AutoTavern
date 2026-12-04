@@ -1639,14 +1639,22 @@ pub fn buddy_power(c: &Ctx, side: Side, id: &str) -> i32 {
         .sum()
 }
 
-/// The Bonus Keywords.
+/// The number of friendly Aberrations that must die in a combat to awaken this Deity: the
+/// "Deity (N)" of its text (37.2).
+pub fn deity_count(card: CardId) -> Option<u32> {
+    let text = &db().get(db().normal_of(card)).text;
+    let rest = text.split("Deity (").nth(1)?;
+    rest.split(')').next()?.trim().parse().ok()
+}
+
+/// The Bonus Keywords (37.2: Resilient replaced Stealth).
 pub const BONUS_KWS: [Kw; 6] = [
     Kw::TAUNT,
     Kw::DIVINE_SHIELD,
     Kw::WINDFURY,
     Kw::REBORN,
     Kw::VENOMOUS,
-    Kw::STEALTH,
+    Kw::RESILIENT,
 ];
 
 /// Number of different Bonus Keywords in `side`'s warband.

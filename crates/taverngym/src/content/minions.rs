@@ -688,6 +688,21 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
+        // N'Zoth (37.2): Deity (3), Taunt. Deathrattle: return to sleep; reawakens after 3
+        // more friendly Aberrations die (Deities excepted).
+        (
+            "BGFYM_009",
+            Script {
+                deathrattle: Some(|c, me| {
+                    if c.combat {
+                        c.cs[me.side].deity_awakened = false;
+                        c.cs[me.side].aberration_deaths = 0;
+                        c.cs[me.side].deity_eid = 0;
+                    }
+                }),
+                ..E
+            },
+        ),
     ]
 }
 

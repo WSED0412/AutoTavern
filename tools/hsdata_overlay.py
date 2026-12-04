@@ -110,8 +110,13 @@ def text_of(e, loc):
     return clean(resolve(e["loc"].get("CARDTEXT", {}).get(loc, ""), e["tags"]))
 
 
+# Keyword tags the 37.0.3 table had no card with (its vocabulary comes from the table).
+NEW_KEYWORDS = {"KEYWORD_RESILIENT": "RESILIENT"}
+
+
 def keywords_of(e, vocab, kind):
     kws = [k for k, v in e["tags"].items() if k in vocab and v not in (None, "0")]
+    kws += [name for tag, name in NEW_KEYWORDS.items() if e["tags"].get(tag) == "1"]
     return text_keywords(kind, kws, text_of(e, "enUS"))
 
 

@@ -470,7 +470,7 @@ pub fn bonus_keywords(kw: Kw) -> Kw {
         Kw::WINDFURY,
         Kw::REBORN,
         Kw::VENOMOUS,
-        Kw::STEALTH,
+        Kw::RESILIENT,
     ] {
         if kw.has(k) {
             out.set(k);

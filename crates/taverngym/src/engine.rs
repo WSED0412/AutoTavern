@@ -401,6 +401,9 @@ pub enum SpaceReq {
 pub struct SideState {
     pub deaths: u32,
     pub aberration_deaths: u32,
+    /// Board position of the most recent friendly Aberration death (37.2: the Deity awakens
+    /// there).
+    pub last_aberration_pos: usize,
     pub deity_awakened: bool,
     /// The minion whose attack turn is (or was last) running: summons left of it wait for the next
     /// round.
@@ -549,6 +552,8 @@ pub struct Ctx<'g> {
     /// Depth of `resolve_deaths` calls in progress: a "when you have space" summon asked for
     /// inside a death batch only joins the queue and is served after the batch.
     pub death_depth: u32,
+    /// Start of Combat is running: "when you have space" waits until it is over (37.2).
+    pub in_start_of_combat: bool,
     /// Depth of Battlecries triggered by another effect (`trigger_battlecry_ext`): a Discover
     /// offered meanwhile is picked at random, in the recruit phase too.
     pub triggered_battlecries: u32,
@@ -642,6 +647,7 @@ impl<'g> Ctx<'g> {
             cstats: Default::default(),
             no_triples: false,
             death_depth: 0,
+            in_start_of_combat: false,
             triggered_battlecries: 0,
             ghost_of: [None, None],
             gift_start: false,
@@ -2021,8 +2027,10 @@ impl<'g> Ctx<'g> {
                 let name = m.name();
                 let who = self.who(s);
                 self.g.log(|| format!("{who}'s {name} dies"));
-                if m.races.intersects(Races::ABERRATION) {
+                // Deities themselves don't count (37.2: N'Zoth "except Deities").
+                if m.races.intersects(Races::ABERRATION) && m.eid != self.cs[s].deity_eid {
                     self.cs[s].aberration_deaths += 1;
+                    self.cs[s].last_aberration_pos = pos;
                 }
                 self.cs[s].dead.push(DeadRecord {
                     eid: m.eid,
@@ -2330,13 +2338,17 @@ impl<'g> Ctx<'g> {
     }
 
     fn check_deity(&mut self, side: Side) {
-        let thr = self.g.cfg.deity_threshold;
-        if self.cs[side].deity_awakened || self.cs[side].aberration_deaths < thr {
+        if self.cs[side].deity_awakened {
             return;
         }
         let Some(d) = self.player_ref(side).and_then(|p| p.deity.clone()) else {
             return;
         };
+        // 37.2: each Deity has its own count ("Deity (4)"); the rules' count otherwise.
+        let thr = crate::content::deity_count(d.card).unwrap_or(self.g.cfg.deity_threshold);
+        if self.cs[side].aberration_deaths < thr {
+            return;
+        }
         self.cs[side].deity_awakened = true;
         self.cstats[side].deity_wakes += 1;
         let card = if d.golden {
@@ -2349,7 +2361,8 @@ impl<'g> Ctx<'g> {
         if d.reborn {
             m.give(Kw::REBORN);
         }
-        let pos = self.boards[side].len();
+        // Where the most recent Aberration died (37.2).
+        let pos = self.cs[side].last_aberration_pos.min(self.boards[side].len());
         if self.board_full(side) {
             self.cs[side].waiting.push(SpaceReq::Deity(m));
             return;
@@ -2911,6 +2924,9 @@ impl<'g> Ctx<'g> {
 
     /// Serve "when you have space" requests while there is room (first in, first out).
     pub fn flush_waiting(&mut self) {
+        if self.in_start_of_combat {
+            return;
+        }
         for s in [self.first, 1 - self.first] {
             while !self.cs[s].waiting.is_empty() && !self.board_full(s) {
                 let req = self.cs[s].waiting.remove(0);
