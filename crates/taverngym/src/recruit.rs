@@ -1527,6 +1527,19 @@ impl Game {
                 if db().normal_of(card) == crate::cardid!("BG37_238") {
                     price = price.min(2);
                 }
+                // Future Fighter (next Battlecry minion bought) and Timewarped Future Fighter
+                // (aura) (37.2).
+                if db().get(card).mech.has(Mech::BATTLECRY) {
+                    let tw = crate::cardid!("BG37_Giant_402");
+                    let aura: i32 = pl
+                        .board
+                        .iter()
+                        .filter(|b| db().normal_of(b.card) == tw)
+                        .map(|b| if b.golden { 2 } else { 1 })
+                        .sum();
+                    let next = i32::from(pl.stats.battlecry_discounts > 0);
+                    price = (price - aura - next).max(0);
+                }
                 // Electrode Attractor: Magnetic Mechs cost (2).
                 if m.is(Races::MECH)
                     && m.has(Kw::MAGNETIC)
@@ -1772,6 +1785,10 @@ impl Game {
                 pl.stats.cards_bought += 1;
                 if is_minion {
                     pl.stats.minions_bought += 1;
+                    if pl.stats.battlecry_discounts > 0 && db().get(card).mech.has(Mech::BATTLECRY)
+                    {
+                        pl.stats.battlecry_discounts -= 1;
+                    }
                 } else if crate::content::is_tavern_spell(card) {
                     pl.stats.spell_discount_next = 0;
                 }

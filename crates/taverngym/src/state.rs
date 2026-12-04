@@ -546,6 +546,9 @@ pub struct PlayerStats {
     pub tavern_low_atk: i32,
     #[serde(default)]
     pub tavern_low_hp: i32,
+    /// Future Fighter: Battlecry minions still to buy at (1) less, one discount each.
+    #[serde(default)]
+    pub battlecry_discounts: i32,
     /// "Your Beasts have +N/+N this game (wherever they are)" (37.2 Goldrinn and Blessings).
     #[serde(default)]
     pub beast_atk: i32,

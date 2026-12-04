@@ -83,6 +83,7 @@ mod s37_aberrations;
 mod s37_heroes;
 pub mod s37_beasts;
 mod s37_demons;
+pub mod s37_dragons;
 mod spells;
 mod spells_p2;
 mod tier7;
@@ -212,6 +213,7 @@ pub fn all_scripts() -> Vec<(&'static str, Script)> {
     v.extend(s37_heroes::scripts());
     v.extend(s37_beasts::scripts());
     v.extend(s37_demons::scripts());
+    v.extend(s37_dragons::scripts());
     v.extend(tw_spells::scripts());
     v
 }

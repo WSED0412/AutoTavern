@@ -32,9 +32,10 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     } = e
                         && *side == me.side
                     {
+                        // 37.2: +3/+3 (was +2/+2).
                         for _ in 0..me.g() {
                             for t in c.friendly(me.side) {
-                                c.buff(t, 2, 2);
+                                c.buff(t, 3, 3);
                             }
                         }
                     }
@@ -211,13 +212,16 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Prismscale: Avenge (2): get 1 (2) Azerite Empowerment(s).
+        // Timewarped Prismscale (37.2): at the end of your turn, cast Azerite Empowerment
+        // twice (golden: four times).
         (
             "BG34_PreMadeChamp_022",
             Script {
-                avenge: Some((2, 2, |c, me| {
-                    give_n(c, me.side, AZERITE_EMPOWERMENT, me.g() as usize)
-                })),
+                end_of_turn: Some(|c, me| {
+                    for _ in 0..2 * me.g() {
+                        c.cast_spell(me.side, cid(AZERITE_EMPOWERMENT), 0, 0, 0);
+                    }
+                }),
                 ..E
             },
         ),

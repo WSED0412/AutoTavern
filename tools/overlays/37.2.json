@@ -10,10 +10,16 @@
    "BG_OldGod"
   ],
   "rescripted": [
+   "BG24_003",
+   "BG24_003_G",
    "BG26_523",
    "BG26_523_G",
    "BG30_103",
    "BG30_103_G",
+   "BG31_301",
+   "BG31_301_G",
+   "BG34_Giant_015",
+   "BG34_Giant_015_G",
    "BG34_Giant_202",
    "BG34_Giant_202_G",
    "BG34_Giant_300",
@@ -24,8 +30,12 @@
    "BG34_Giant_583_G",
    "BG34_PreMadeChamp_013",
    "BG34_PreMadeChamp_013_G",
+   "BG34_PreMadeChamp_022",
+   "BG34_PreMadeChamp_022_G",
    "BG35_602",
    "BG35_602_G",
+   "BG35_814",
+   "BG35_814_G",
    "BG36_098",
    "BG36_098_G",
    "BG36_100",
@@ -120,14 +130,12 @@
   "BG24_003": {
    "hp": 12,
    "text": "At the end of your turn, give your Dragons +2/+2 and improve this.",
-   "text_zh": "在你的回合结束时，使你的龙获得+2/+2并提升此效果。",
-   "reworked": true
+   "text_zh": "在你的回合结束时，使你的龙获得+2/+2并提升此效果。"
   },
   "BG24_003_G": {
    "hp": 24,
    "text": "At the end of your turn, give your Dragons +4/+4 and improve this.",
-   "text_zh": "在你的回合结束时，使你的龙获得+4/+4并提升此效果。",
-   "reworked": true
+   "text_zh": "在你的回合结束时，使你的龙获得+4/+4并提升此效果。"
   },
   "BG25_016": {
    "text": "Divine Shield, Windfury Rally: Remove all Bonus Keywords from the target.",
@@ -318,8 +326,7 @@
     "BATTLECRY"
    ],
    "text": "Activate (1): Trigger another friendly minion's end of turn effects.",
-   "text_zh": "发动（1）：触发另一个友方随从的回合结束时效果。",
-   "reworked": true
+   "text_zh": "发动（1）：触发另一个友方随从的回合结束时效果。"
   },
   "BG31_301_G": {
    "tier": 5,
@@ -327,8 +334,7 @@
     "BATTLECRY"
    ],
    "text": "Activate (1): Trigger another friendly minion's end of turn effects twice.",
-   "text_zh": "发动（1）：触发另一个友方随从的回合结束时效果，触发两次。",
-   "reworked": true
+   "text_zh": "发动（1）：触发另一个友方随从的回合结束时效果，触发两次。"
   },
   "BG31_871_G": {
    "text": "After you cast a Tavern spell, another friendly Demon consumes a minion in the Tavern to gain double its stats.",
@@ -542,13 +548,11 @@
   },
   "BG34_Giant_015": {
    "text": "Whenever you cast a Tavern spell, give your minions +3/+3.",
-   "text_zh": "每当你施放一个酒馆法术，使你的随从获得+3/+3。",
-   "reworked": true
+   "text_zh": "每当你施放一个酒馆法术，使你的随从获得+3/+3。"
   },
   "BG34_Giant_015_G": {
    "text": "Whenever you cast a Tavern spell, give your minions +3/+3 twice.",
-   "text_zh": "每当你施放一个 酒馆法术，使你的随从获得+3/+3，触发两次。",
-   "reworked": true
+   "text_zh": "每当你施放一个 酒馆法术，使你的随从获得+3/+3，触发两次。"
   },
   "BG34_Giant_032": {
    "races": [
@@ -783,8 +787,7 @@
     "AVENGE"
    ],
    "text": "At the end of your turn, cast Azerite Empowerment twice.",
-   "text_zh": "在你的回合结束时，施放艾泽里特强化，触发两次。",
-   "reworked": true
+   "text_zh": "在你的回合结束时，施放艾泽里特强化，触发两次。"
   },
   "BG34_PreMadeChamp_022_G": {
    "keywords_add": [
@@ -794,8 +797,7 @@
     "AVENGE"
    ],
    "text": "At the end of your turn, cast Azerite Empowerment four times.",
-   "text_zh": "在你的回合结束时，施放艾泽里特强化，触发四次。",
-   "reworked": true
+   "text_zh": "在你的回合结束时，施放艾泽里特强化，触发四次。"
   },
   "BG34_PreMadeChamp_076": {
    "keywords_remove": [
@@ -837,13 +839,11 @@
   },
   "BG35_814": {
    "text": "Mission: Once this reaches 6 Attack, gain Divine Shield permanently.@Mission: Once this reaches 6 Attack, gain Divine Shield permanently. (Done!)",
-   "text_zh": "使命：一旦本随从的攻击力达到6点，永久获得圣盾。@使命：一旦本随从的攻击力达到6点，永久获得圣盾。（已完成！）",
-   "reworked": true
+   "text_zh": "使命：一旦本随从的攻击力达到6点，永久获得圣盾。@使命：一旦本随从的攻击力达到6点，永久获得圣盾。（已完成！）"
   },
   "BG35_814_G": {
    "text": "Mission: Once this reaches 6 Attack, gain Divine Shield permanently.@Mission: Once this reaches 6 Attack, gain Divine Shield permanently. (Done!)",
-   "text_zh": "使命：一旦本随从的攻击力达到6点，永久获得圣盾。@使命：一旦本随从的攻击力达到6点，永久获得圣盾。（已完成！）",
-   "reworked": true
+   "text_zh": "使命：一旦本随从的攻击力达到6点，永久获得圣盾。@使命：一旦本随从的攻击力达到6点，永久获得圣盾。（已完成！）"
   },
   "BG35_MagicItem_150": {
    "cost": 0
