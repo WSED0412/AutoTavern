@@ -14,10 +14,16 @@
    "BG24_003_G",
    "BG26_523",
    "BG26_523_G",
+   "BG27_556",
+   "BG27_556_G",
    "BG30_103",
    "BG30_103_G",
+   "BG31_148",
+   "BG31_148_G",
    "BG31_301",
    "BG31_301_G",
+   "BG33_893",
+   "BG33_893_G",
    "BG34_950",
    "BG34_950_G",
    "BG34_Giant_015",
@@ -32,6 +38,8 @@
    "BG34_Giant_209_G",
    "BG34_Giant_300",
    "BG34_Giant_300_G",
+   "BG34_Giant_319",
+   "BG34_Giant_319_G",
    "BG34_Giant_581",
    "BG34_Giant_581_G",
    "BG34_Giant_583",
@@ -204,16 +212,14 @@
     "START_OF_COMBAT"
    ],
    "text": "Once you have space each combat, summon the highest- Attack Murloc from your hand for this combat only.",
-   "text_zh": "每场战斗中，一旦你有空位，召唤你手牌中攻击力最高的鱼人，其登场仅限本场战斗。",
-   "reworked": true
+   "text_zh": "每场战斗中，一旦你有空位，召唤你手牌中攻击力最高的鱼人，其登场仅限本场战斗。"
   },
   "BG27_556_G": {
    "keywords_remove": [
     "START_OF_COMBAT"
    ],
    "text": "Once you have space each combat, summon the 2 highest- Attack Murlocs from your hand for this combat only.",
-   "text_zh": "每场战斗中，一旦你有空位，召唤你手牌中攻击力最高的2个鱼人，其登场仅限本场战斗。",
-   "reworked": true
+   "text_zh": "每场战斗中，一旦你有空位，召唤你手牌中攻击力最高的2个鱼人，其登场仅限本场战斗。"
   },
   "BG28_595": {
    "tier": 5
@@ -318,13 +324,11 @@
   },
   "BG31_148": {
    "text": "Battlecry: Give your other minions +3/+2. Repeat for each different Bonus Keyword in your warband.",
-   "text_zh": "战吼：使你的其他随从获得+3/+2。你的战队中每有一个不同的额外关键词，重复一次。",
-   "reworked": true
+   "text_zh": "战吼：使你的其他随从获得+3/+2。你的战队中每有一个不同的额外关键词，重复一次。"
   },
   "BG31_148_G": {
    "text": "Battlecry: Give your other minions +6/+4. Repeat for each different Bonus Keyword in your warband.",
-   "text_zh": "战吼：使你的其他随从获得+6/+4。你的战队中每有一个不同的额外关键词，重复一次。",
-   "reworked": true
+   "text_zh": "战吼：使你的其他随从获得+6/+4。你的战队中每有一个不同的额外关键词，重复一次。"
   },
   "BG31_149": {
    "hp": 2
@@ -516,14 +520,12 @@
   "BG33_893": {
    "hp": 7,
    "text": "After you play a card from Tier 3 or below, give your Murlocs +4/+4.",
-   "text_zh": "在你使用一张等级3或以下的牌后，使你的鱼人获得+4/+4。",
-   "reworked": true
+   "text_zh": "在你使用一张等级3或以下的牌后，使你的鱼人获得+4/+4。"
   },
   "BG33_893_G": {
    "hp": 14,
    "text": "After you play a card from Tier 3 or below, give your Murlocs +8/+8.",
-   "text_zh": "在你使用一张等级3或以下的牌后，使你的鱼人获得+8/+8。",
-   "reworked": true
+   "text_zh": "在你使用一张等级3或以下的牌后，使你的鱼人获得+8/+8。"
   },
   "BG34_175": {
    "tier": 5,
@@ -675,13 +677,11 @@
   },
   "BG34_Giant_319": {
    "text": "At the end of your turn, give your minions +1/+1. After you play a card from Tier 3 or below, improve this.",
-   "text_zh": "在你的回合结束时，使你的随从获得+1/+1。在你使用一张等级3或以下的牌后提升此效果。",
-   "reworked": true
+   "text_zh": "在你的回合结束时，使你的随从获得+1/+1。在你使用一张等级3或以下的牌后提升此效果。"
   },
   "BG34_Giant_319_G": {
    "text": "At the end of your turn, give your minions +2/+2. After you play a card from Tier 3 or below, improve this.",
-   "text_zh": "在你的回合结束时，使你的随从获得+2/+2。在你使用一张等级3或以下的牌后提升此效果。",
-   "reworked": true
+   "text_zh": "在你的回合结束时，使你的随从获得+2/+2。在你使用一张等级3或以下的牌后提升此效果。"
   },
   "BG34_Giant_330": {
    "tier": 3,

@@ -220,11 +220,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG34_Giant_319",
             Script {
+                // 37.2: give your minions +1/+1 (+2/+2) (was adjacent minions +3/+2).
                 end_of_turn: Some(|c, me| {
                     let k = me
                         .g()
                         .saturating_add(c.minion(me.eid).map_or(0, |m| m.counter));
-                    buff_adjacent(c, me, |_| true, k.saturating_mul(3), k.saturating_mul(2));
+                    for t in c.friendly(me.side) {
+                        c.buff(t, k, k);
+                    }
                 }),
                 on_event: Some(|c, me, e| {
                     if let Event::CardPlayed { side, card, eid } = e
@@ -236,11 +239,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                 }),
                 listens: ev::CARD_PLAYED,
-                // "At the end of your turn, give adjacent minions +3/+2. After you play a card
-                // from Tier 3 or below, improve this."
+                // "At the end of your turn, give your minions +1/+1. After you play a card from
+                // Tier 3 or below, improve this."
                 shown: Some(|_, sh| {
                     let k = sh.g().saturating_add(sh.counter());
-                    vec![k.saturating_mul(3), k.saturating_mul(2), 3]
+                    vec![k, k, 3]
                 }),
                 flags: flag::IMPROVES,
                 ..E
