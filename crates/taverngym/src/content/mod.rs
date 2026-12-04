@@ -78,6 +78,7 @@ pub mod helpful;
 mod putricide;
 mod quilboar;
 mod quilboar_p1;
+mod season37;
 mod spells;
 mod spells_p2;
 mod tier7;
@@ -202,6 +203,7 @@ pub fn all_scripts() -> Vec<(&'static str, Script)> {
     v.extend(tw_dragons_pirates::scripts());
     v.extend(tw_murlocs_mechs::scripts());
     v.extend(tw_quilboar_neutral::scripts());
+    v.extend(season37::scripts());
     v.extend(tw_spells::scripts());
     v
 }

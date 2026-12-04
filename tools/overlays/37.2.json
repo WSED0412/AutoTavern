@@ -211,13 +211,11 @@
   },
   "BG30_103": {
    "text": "Mission: Once this minion survives combat, get a Triple Reward.@Mission: Once this minion survives combat, get a Triple Reward. (Done!)",
-   "text_zh": "使命：一旦本随从在战斗中存活，获取一份三连奖励。@使命：一旦本随从在战斗中存活，获取一份三连奖励。（已完成！）",
-   "reworked": true
+   "text_zh": "使命：一旦本随从在战斗中存活，获取一份三连奖励。@使命：一旦本随从在战斗中存活，获取一份三连奖励。（已完成！）"
   },
   "BG30_103_G": {
    "text": "Mission: Once this minion survives combat, get 2 Triple Rewards.@Mission: Once this minion survives combat, get 2 Triple Rewards. (Done!)",
-   "text_zh": "使命：一旦本随从在战斗中存活，获取2份三连奖励。@使命：一旦本随从在战斗中存活，获取2份三连奖励。（已完成！）",
-   "reworked": true
+   "text_zh": "使命：一旦本随从在战斗中存活，获取2份三连奖励。@使命：一旦本随从在战斗中存活，获取2份三连奖励。（已完成！）"
   },
   "BG30_124": {
    "tier": 5,

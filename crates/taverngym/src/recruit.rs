@@ -1523,6 +1523,10 @@ impl Game {
                     return Some((0, false, Some(totem)));
                 }
                 let mut price = s.price.unwrap_or_else(|| self.minion_price(p));
+                // Cut-rate Crewman (37.2): "This costs (2)."
+                if db().normal_of(card) == crate::cardid!("BG37_238") {
+                    price = price.min(2);
+                }
                 // Electrode Attractor: Magnetic Mechs cost (2).
                 if m.is(Races::MECH)
                     && m.has(Kw::MAGNETIC)
