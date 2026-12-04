@@ -54,6 +54,50 @@ fn spell(f: crate::script::FxT, target: TargetSpec) -> Script {
 
 pub fn scripts() -> Vec<(&'static str, Script)> {
     vec![
+        // ------------------------------------------------------------------ returning (37.2)
+        // Grease Bot: Divine Shield. After a friendly minion loses Divine Shield, give it +1 (+2)
+        // Attack permanently.
+        (
+            "BG21_024",
+            Script {
+                on_event: Some(|c, me, e| {
+                    if let Event::ShieldLost { side, eid, .. } = e
+                        && *side == me.side
+                    {
+                        c.buff_perm(me.side, *eid, me.g(), 0);
+                    }
+                }),
+                listens: ev::SHIELD_LOST,
+                ..E
+            },
+        ),
+        // Razorgore, the Untamed: at the end of your turn, gain +2/+2 (+4/+4) for each other
+        // friendly Dragon.
+        (
+            "BGS_036",
+            Script {
+                end_of_turn: Some(|c, me| {
+                    let n = c
+                        .friendly_where(me.side, |m| m.eid != me.eid && m.is(Races::DRAGON))
+                        .len() as i32;
+                    let k = 2 * me.g() * n;
+                    c.buff(me.eid, k, k);
+                }),
+                ..E
+            },
+        ),
+        // Timewarped Goldrinn: Deathrattle: cast Goldrinn's Blessing twice (four times).
+        (
+            "BG34_Giant_362",
+            Script {
+                deathrattle: Some(|c, me| {
+                    for _ in 0..2 * me.g() {
+                        c.cast_spell(me.side, cid(super::s37_beasts::BLESSING), 0, 0, 0);
+                    }
+                }),
+                ..E
+            },
+        ),
         // Patron Gatherer: Mission: fill your warband to give your minions +2/+1 (+4/+2)
         // permanently (counter 1 = done).
         (

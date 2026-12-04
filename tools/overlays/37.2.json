@@ -10,16 +10,25 @@
    "BG_OldGod"
   ],
   "rescripted": [
+   "BG21_024",
+   "BG21_024_G",
    "BG22_402",
    "BG22_402_G",
+   "BG22_HERO_000p_Alt",
+   "BG22_HERO_002p",
+   "BG22_HERO_003p",
+   "BG23_HERO_201p",
    "BG24_003",
    "BG24_003_G",
    "BG25_016",
    "BG25_016_G",
    "BG25_032",
    "BG25_032_G",
+   "BG25_HERO_103p",
    "BG26_523",
    "BG26_523_G",
+   "BG26_800",
+   "BG26_800_G",
    "BG27_556",
    "BG27_556_G",
    "BG28_603",
@@ -30,14 +39,27 @@
    "BG30_124_G",
    "BG30_129",
    "BG30_129_G",
+   "BG30_MagicItem_303",
+   "BG30_MagicItem_440",
+   "BG30_MagicItem_822",
+   "BG30_MagicItem_822t2",
    "BG31_148",
    "BG31_148_G",
    "BG31_301",
    "BG31_301_G",
+   "BG31_871",
+   "BG31_871_G",
+   "BG32_201",
+   "BG32_201_G",
    "BG32_235",
    "BG32_235_G",
    "BG32_237",
    "BG32_237_G",
+   "BG32_237_Gt",
+   "BG32_237_Gt2",
+   "BG32_237t",
+   "BG32_237t2",
+   "BG32_MagicItem_960",
    "BG33_817",
    "BG33_826",
    "BG33_826_G",
@@ -63,8 +85,12 @@
    "BG34_Giant_209_G",
    "BG34_Giant_300",
    "BG34_Giant_300_G",
+   "BG34_Giant_305",
+   "BG34_Giant_305_G",
    "BG34_Giant_319",
    "BG34_Giant_319_G",
+   "BG34_Giant_362",
+   "BG34_Giant_362_G",
    "BG34_Giant_581",
    "BG34_Giant_581_G",
    "BG34_Giant_583",
@@ -73,6 +99,8 @@
    "BG34_Giant_604_G",
    "BG34_Giant_680",
    "BG34_Giant_680_G",
+   "BG34_Giant_684",
+   "BG34_Giant_684_G",
    "BG34_PreMadeChamp_013",
    "BG34_PreMadeChamp_013_G",
    "BG34_PreMadeChamp_022",
@@ -110,8 +138,11 @@
    "BGFYM_011",
    "BGFYM_011_G",
    "BGS_018",
+   "BGS_036",
    "BGS_121",
+   "TB_BaconShop_HP_038",
    "TB_BaconUps_085",
+   "TB_BaconUps_106",
    "TB_BaconUps_165"
   ]
  },
@@ -121,16 +152,14 @@
    "atk": 1,
    "hp": 3,
    "text": "Divine Shield After a friendly minion loses Divine Shield, give it +1 Attack permanently.",
-   "text_zh": "圣盾。在一个友方随从失去圣盾后，使其永久获得+1攻击力。",
-   "reworked": true
+   "text_zh": "圣盾。在一个友方随从失去圣盾后，使其永久获得+1攻击力。"
   },
   "BG21_024_G": {
    "tier": 2,
    "atk": 2,
    "hp": 6,
    "text": "Divine Shield After a friendly minion loses Divine Shield, give it +2 Attack permanently.",
-   "text_zh": "圣盾。在一个友方随从失去圣盾后，使其永久获得+2攻击力。",
-   "reworked": true
+   "text_zh": "圣盾。在一个友方随从失去圣盾后，使其永久获得+2攻击力。"
   },
   "BG22_402": {
    "text": "Venomous. Start of Combat: For each of your minion types, gain +5/+5 and a random Bonus Keyword.",
@@ -145,24 +174,21 @@
     "START_OF_COMBAT"
    ],
    "text": "Remove a minion in the Tavern. Once you have space next combat, fire it at a random enemy minion.",
-   "text_zh": "移除一个酒馆中的随从。下场战斗中，一旦你有空位，随机对一个敌方随从发射该随从。",
-   "reworked": true
+   "text_zh": "移除一个酒馆中的随从。下场战斗中，一旦你有空位，随机对一个敌方随从发射该随从。"
   },
   "BG22_HERO_002p": {
    "keywords_remove": [
     "START_OF_COMBAT"
    ],
    "text": "Once you have space each combat, summon a copy of your highest-Attack minion. (Unlocks on Turn 7.)",
-   "text_zh": "一旦你在战斗中有空位，召唤你攻击力最高的随从的一个复制。（第7回合解锁。）",
-   "reworked": true
+   "text_zh": "一旦你在战斗中有空位，召唤你攻击力最高的随从的一个复制。（第7回合解锁。）"
   },
   "BG22_HERO_003p": {
    "keywords_remove": [
     "START_OF_COMBAT"
    ],
    "text": "Once you have space each combat, summon a copy of your highest-Health minion. (Unlocks on Turn 7.)",
-   "text_zh": "一旦你在战斗中有空位，召唤你生命值最高的随从的一个复制。（第7回合解锁。）",
-   "reworked": true
+   "text_zh": "一旦你在战斗中有空位，召唤你生命值最高的随从的一个复制。（第7回合解锁。）"
   },
   "BG23_017": {
    "text": "Battlecry and Deathrattle: Your Blood Gems give an extra +1/+1 this game.",
@@ -177,8 +203,7 @@
     "START_OF_COMBAT"
    ],
    "text": "Once you have space each combat, summon a @/@ Tentacle with Taunt. (Gains +1/+1 after you sell a minion!)",
-   "text_zh": "一旦你在战斗中有空位，召唤一条@/@并具有嘲讽的触须。（在你出售一个随从后获得+1/+1！）",
-   "reworked": true
+   "text_zh": "一旦你在战斗中有空位，召唤一条@/@并具有嘲讽的触须。（在你出售一个随从后获得+1/+1！）"
   },
   "BG24_003": {
    "hp": 12,
@@ -210,8 +235,7 @@
   },
   "BG25_HERO_103p": {
    "text": "Choose a friendly minion. Start of Combat: Destroy it. Once you have space, ___resummon an exact copy.",
-   "text_zh": "选择一个友方随从。战斗开始时：将其消灭。一旦你有空位，重新召唤一个完全相同的复制。",
-   "reworked": true
+   "text_zh": "选择一个友方随从。战斗开始时：将其消灭。一旦你有空位，重新召唤一个完全相同的复制。"
   },
   "BG26_523": {
    "tier": 6,
@@ -233,8 +257,7 @@
   },
   "BG26_800_G": {
    "text": "Deathrattle: Summon four 0/1 Cublings with Taunt.",
-   "text_zh": "亡语：召唤四只0/1并具有嘲讽的豹宝宝。",
-   "reworked": true
+   "text_zh": "亡语：召唤四只0/1并具有嘲讽的豹宝宝。"
   },
   "BG27_556": {
    "keywords_remove": [
@@ -309,16 +332,14 @@
     "START_OF_COMBAT"
    ],
    "text": "Once you have space each combat, summon an Ancestral Automaton.",
-   "text_zh": "每场战斗中，一旦你有空位，召唤一个星元自动机。",
-   "reworked": true
+   "text_zh": "每场战斗中，一旦你有空位，召唤一个星元自动机。"
   },
   "BG30_MagicItem_411": {
    "cost": 0
   },
   "BG30_MagicItem_440": {
    "text": "Once you have space, summon an exact copy of your first Mech that died each combat.",
-   "text_zh": "一旦你有空位，召唤每场战斗中你死亡的第一个机械的完全相同的复制。",
-   "reworked": true
+   "text_zh": "一旦你有空位，召唤每场战斗中你死亡的第一个机械的完全相同的复制。"
   },
   "BG30_MagicItem_442": {
    "cost": 7
@@ -331,13 +352,11 @@
   },
   "BG30_MagicItem_822": {
    "text": "Once you have space, summon a copy of the first minion you summon each combat.",
-   "text_zh": "一旦你有空位，召唤每场战斗中你召唤的第一个随从的一个复制。",
-   "reworked": true
+   "text_zh": "一旦你有空位，召唤每场战斗中你召唤的第一个随从的一个复制。"
   },
   "BG30_MagicItem_822t2": {
    "text": "Once you have space, summon 2 copies of the first minion you summon each combat.",
-   "text_zh": "一旦你有空位，召唤每场战斗中你召唤的第一个随从的2个复制。",
-   "reworked": true
+   "text_zh": "一旦你有空位，召唤每场战斗中你召唤的第一个随从的2个复制。"
   },
   "BG30_MagicItem_914t": {
    "cost": 0
@@ -376,24 +395,21 @@
    "text_zh": "发动（1）：触发另一个友方随从的回合结束时效果，触发两次。"
   },
   "BG31_871_G": {
-   "text": "After you cast a Tavern spell, another friendly Demon consumes a minion in the Tavern to gain double its stats.",
-   "reworked": true
+   "text": "After you cast a Tavern spell, another friendly Demon consumes a minion in the Tavern to gain double its stats."
   },
   "BG32_201": {
    "keywords_remove": [
     "START_OF_COMBAT"
    ],
    "text": "Once you have space each combat, summon a 3/1 Beast. It attacks immediately.",
-   "text_zh": "每场战斗中，一旦你有空位，召唤一只3/1的野兽并使其立即攻击。",
-   "reworked": true
+   "text_zh": "每场战斗中，一旦你有空位，召唤一只3/1的野兽并使其立即攻击。"
   },
   "BG32_201_G": {
    "keywords_remove": [
     "START_OF_COMBAT"
    ],
    "text": "Once you have space each combat, summon two 3/1 Beasts. They attack immediately.",
-   "text_zh": "每场战斗中，一旦你有空位，召唤两只3/1的野兽并使其立即攻击。",
-   "reworked": true
+   "text_zh": "每场战斗中，一旦你有空位，召唤两只3/1的野兽并使其立即攻击。"
   },
   "BG32_235": {
    "tier": 3,
@@ -421,23 +437,19 @@
   },
   "BG32_237_Gt": {
    "text": "Your Tavern spells give an extra +4 Attack this game.",
-   "text_zh": "在本局对战中，你的酒馆法术使随从额外获得+4攻击力。",
-   "reworked": true
+   "text_zh": "在本局对战中，你的酒馆法术使随从额外获得+4攻击力。"
   },
   "BG32_237_Gt2": {
    "text": "Your Tavern spells give an extra +4 Health this game.",
-   "text_zh": "在本局对战中，你的酒馆法术使随从额外获得+4生命值。",
-   "reworked": true
+   "text_zh": "在本局对战中，你的酒馆法术使随从额外获得+4生命值。"
   },
   "BG32_237t": {
    "text": "Your Tavern spells give an extra +2 Attack this game.",
-   "text_zh": "在本局对战中，你的酒馆法术使随从额外获得+2攻击力。",
-   "reworked": true
+   "text_zh": "在本局对战中，你的酒馆法术使随从额外获得+2攻击力。"
   },
   "BG32_237t2": {
    "text": "Your Tavern spells give an extra +2 Health this game.",
-   "text_zh": "在本局对战中，你的酒馆法术使随从额外获得+2生命值。",
-   "reworked": true
+   "text_zh": "在本局对战中，你的酒馆法术使随从额外获得+2生命值。"
   },
   "BG32_821": {
    "tier": 6,
@@ -495,8 +507,7 @@
   },
   "BG32_MagicItem_960": {
    "text": "Start of Combat: Give the highest-Health minion from your hand +4/+4. Once you have space, summon it for this combat only.",
-   "text_zh": "战斗开始时：使你手牌中生命值最高的随从获得+4/+4。一旦你有空位，召唤该随从，其登场仅限本场战斗。",
-   "reworked": true
+   "text_zh": "战斗开始时：使你手牌中生命值最高的随从获得+4/+4。一旦你有空位，召唤该随从，其登场仅限本场战斗。"
   },
   "BG33_809": {
    "tier": 4,
@@ -682,8 +693,7 @@
   },
   "BG34_Giant_305_G": {
    "text": "Avenge (5): Get 2 Blood Gems. Your Blood Gems give an extra +2/+2 this game.",
-   "text_zh": "复仇（5）：获取2张鲜血宝石。在本局对战中，你的鲜血宝石使随从额外获得+2/+2。",
-   "reworked": true
+   "text_zh": "复仇（5）：获取2张鲜血宝石。在本局对战中，你的鲜血宝石使随从额外获得+2/+2。"
   },
   "BG34_Giant_319": {
    "text": "At the end of your turn, give your minions +1/+1. After you play a card from Tier 3 or below, improve this.",
@@ -706,16 +716,14 @@
    "hp": 12,
    "cost": 1,
    "text": "Deathrattle: Cast Goldrinn's Blessing twice.",
-   "text_zh": "亡语：施放戈德林的祝福，触发两次。",
-   "reworked": true
+   "text_zh": "亡语：施放戈德林的祝福，触发两次。"
   },
   "BG34_Giant_362_G": {
    "atk": 24,
    "hp": 24,
    "cost": 1,
    "text": "Deathrattle: Cast Goldrinn's Blessing four times.",
-   "text_zh": "亡语：施放戈德林的祝福，触发四次。",
-   "reworked": true
+   "text_zh": "亡语：施放戈德林的祝福，触发四次。"
   },
   "BG34_Giant_581": {
    "text": "Whenever a friendly Beast dies, gain +2/+3 permanently.",
@@ -772,8 +780,7 @@
    "text_zh": "同时对其攻击目标相邻的随从造成伤害。进击：如果你控制着其他金色随从，获得圣盾。"
   },
   "BG34_Giant_684_G": {
-   "text": "Start of Combat: Gain twice the stats of 3 friendly minions of different types (except Timewarped Mythrax).",
-   "reworked": true
+   "text": "Start of Combat: Gain twice the stats of 3 friendly minions of different types (except Timewarped Mythrax)."
   },
   "BG34_HeroPowerSpell_006": {
    "cost": 1
@@ -1037,8 +1044,7 @@
    "atk": 2,
    "hp": 4,
    "text": "At the end of your turn, gain +2/+2 for each other friendly Dragon.",
-   "text_zh": "在你的回合结束时，每有一条其他的友方的龙，便获得+2/+2。",
-   "reworked": true
+   "text_zh": "在你的回合结束时，每有一条其他的友方的龙，便获得+2/+2。"
   },
   "BGS_078": {
    "tier": 3,
@@ -1064,8 +1070,7 @@
   },
   "TB_BaconShop_HP_038": {
    "text": "At the start of each turn, get 2 Tavern Dish Bananas and give everyone else one.",
-   "text_zh": "在每个回合开始时，获取2张香蕉果盘，并使其他所有人获得一张。",
-   "reworked": true
+   "text_zh": "在每个回合开始时，获取2张香蕉果盘，并使其他所有人获得一张。"
   },
   "TB_BaconShop_HP_104": {
    "cost": 0
@@ -1084,8 +1089,7 @@
    "atk": 4,
    "hp": 8,
    "text": "At the end of your turn, gain +4/+4 for each other friendly Dragon.",
-   "text_zh": "在你的回合结束时，每有一条其他的友方的龙，便获得+4/+4。",
-   "reworked": true
+   "text_zh": "在你的回合结束时，每有一条其他的友方的龙，便获得+4/+4。"
   },
   "TB_BaconUps_135": {
    "tier": 3,

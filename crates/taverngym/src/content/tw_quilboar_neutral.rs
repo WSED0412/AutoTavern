@@ -295,13 +295,13 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Geomancer: Avenge (5): get a Blood Gem; your Blood Gems give an extra
-        // +1/+1 (+2/+2) this game.
+        // Timewarped Geomancer: Avenge (5): get 1 (2) Blood Gem(s) (37.2: golden gets 2); your
+        // Blood Gems give an extra +1/+1 (+2/+2) this game.
         (
             "BG34_Giant_305",
             Script {
                 avenge: Some((5, 5, |c, me| {
-                    give_n(c, me.side, BLOOD_GEM, 1);
+                    give_n(c, me.side, BLOOD_GEM, me.g() as usize);
                     gem_bonus(c, me.side, me.g(), me.g());
                 })),
                 ..E
