@@ -92,3 +92,52 @@ fn ucha_monkey_is_improved_by_the_base_per_tavern_spell() {
         assert_eq!((m.atk, m.hp), (56 * k, 56 * k), "{id}");
     }
 }
+
+#[test]
+fn a_scene_can_set_the_deity_from_the_log() {
+    // bg_advisor reads the Deity from the log's Secret Deity (its card and stats) and sets it
+    // with this command; a player without one gets it.
+    use taverngym::debug::{DebugCmd, run_debug};
+    let mut g = game(1);
+    g.players[0].deity = None;
+    run_debug(
+        &mut g,
+        DebugCmd::SetDeity {
+            p: 0,
+            atk: 2356,
+            hp: 2369,
+            golden: false,
+            card: Some("BGFYM_009".into()),
+        },
+    )
+    .unwrap();
+    let d = g.players[0].deity.clone().unwrap();
+    assert_eq!((d.card, d.atk, d.hp), (cid("BGFYM_009"), 2356, 2369));
+    assert_eq!(g.deity, Some(cid("BGFYM_009")));
+    assert!(
+        run_debug(
+            &mut g,
+            DebugCmd::SetDeity {
+                p: 0,
+                atk: 1,
+                hp: 1,
+                golden: false,
+                card: Some("BG36_311".into()),
+            },
+        )
+        .is_err(),
+        "not a Deity"
+    );
+    // N'Zoth is Deity (3): three friendly Aberrations die, it awakens with those stats.
+    set_board(&mut g, 0, &["BGFYM_002t", "BGFYM_002t", "BGFYM_002t"]);
+    let mut c = combat_ctx(&mut g);
+    for e in c.friendly(0) {
+        c.destroy(e);
+    }
+    c.resolve_deaths();
+    let woke = c.boards[0]
+        .iter()
+        .find(|m| m.is_card("BGFYM_009"))
+        .map(|m| (m.atk, m.hp));
+    assert_eq!(woke, Some((2356, 2369)));
+}

@@ -11,7 +11,7 @@ use crate::actions::*;
 use crate::cards::{CardId, CardKind, db};
 use crate::engine::{CombatRecord, Ctx, Game, Phase};
 use crate::script::{Shown, flag, implemented, script};
-use crate::state::{Item, Minion, Pending};
+use crate::state::{DeityState, Item, Minion, Pending};
 use crate::types::{Kw, PlayerId, Races, Side};
 
 fn kind_name(k: CardKind) -> &'static str {
@@ -1028,12 +1028,16 @@ pub enum DebugCmd {
         #[serde(default)]
         greater: bool,
     },
+    /// The player's Deity numbers; with `card`, also which Deity it is (the lobby's too), given
+    /// to a player without one.
     SetDeity {
         p: PlayerId,
         atk: i32,
         hp: i32,
         #[serde(default)]
         golden: bool,
+        #[serde(default)]
+        card: Option<String>,
     },
     /// Make every countdown fire at the next turn start (scheduled effects, hand locks).
     AdvanceCountdowns {
@@ -1398,8 +1402,29 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
             };
             g.offer_trinkets(p, kind);
         }
-        DebugCmd::SetDeity { p, atk, hp, golden } => {
+        DebugCmd::SetDeity {
+            p,
+            atk,
+            hp,
+            golden,
+            card: id,
+        } => {
             check(p)?;
+            if let Some(id) = id {
+                let c = db().normal_of(card(&id)?);
+                if crate::content::deity_count(c).is_none() {
+                    return Err(format!("{id} is not a Deity"));
+                }
+                g.deity = Some(c);
+                let d = g.players[p].deity.get_or_insert(DeityState {
+                    card: c,
+                    atk,
+                    hp,
+                    golden,
+                    reborn: false,
+                });
+                d.card = c;
+            }
             if let Some(d) = g.players[p].deity.as_mut() {
                 d.atk = atk;
                 d.hp = hp;
