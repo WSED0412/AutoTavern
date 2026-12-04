@@ -875,6 +875,8 @@ impl<'g> Ctx<'g> {
     pub fn summon(&mut self, side: Side, pos: usize, mut m: Minion) -> Option<EntityId> {
         self.guard(crate::guard::Site::Summon, m.card.0);
         if self.board_full(side) {
+            // 37.2 "whenever you would summon an excess minion".
+            crate::content::s37_undead::excess_summon(self, side, &m);
             // The minion is dropped: a pool copy it holds goes back (found by the fuzzer:
             // a copy summoned onto a full board leaked its pool copy).
             if !self.combat {

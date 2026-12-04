@@ -20,6 +20,10 @@
    "BG27_556_G",
    "BG30_103",
    "BG30_103_G",
+   "BG30_124",
+   "BG30_124_G",
+   "BG30_129",
+   "BG30_129_G",
    "BG31_148",
    "BG31_148_G",
    "BG31_301",
@@ -40,6 +44,8 @@
    "BG34_Giant_032_G",
    "BG34_Giant_066",
    "BG34_Giant_066_G",
+   "BG34_Giant_082",
+   "BG34_Giant_082_G",
    "BG34_Giant_202",
    "BG34_Giant_202_G",
    "BG34_Giant_209",
@@ -274,26 +280,22 @@
   "BG30_124": {
    "tier": 5,
    "text": "Whenever you summon an Undead, gain +2/+2 permanently. (+6/+6 if it doesn't fit!)",
-   "text_zh": "每当你召唤一个亡灵，永久获得+2/+2。（如果放不下，改为+6/+6！）",
-   "reworked": true
+   "text_zh": "每当你召唤一个亡灵，永久获得+2/+2。（如果放不下，改为+6/+6！）"
   },
   "BG30_124_G": {
    "tier": 5,
    "text": "Whenever you summon an Undead, gain +4/+4 permanently. (+12/+12 if it doesn't fit!)",
-   "text_zh": "每当你召唤一个亡灵，永久获得+4/+4。（如果放不下，改为+12/+12！）",
-   "reworked": true
+   "text_zh": "每当你召唤一个亡灵，永久获得+4/+4。（如果放不下，改为+12/+12！）"
   },
   "BG30_129": {
    "tier": 6,
    "text": "Whenever you would summon an excess minion, give your minions +2/+2 permanently.",
-   "text_zh": "每当你即将召唤放不下的随从，使你的随从永久获得+2/+2。",
-   "reworked": true
+   "text_zh": "每当你即将召唤放不下的随从，使你的随从永久获得+2/+2。"
   },
   "BG30_129_G": {
    "tier": 6,
    "text": "Whenever you would summon an excess minion, give your minions +4/+4 permanently.",
-   "text_zh": "每当你即将召唤放不下的随从，使你的随从永久获得+4/+4。",
-   "reworked": true
+   "text_zh": "每当你即将召唤放不下的随从，使你的随从永久获得+4/+4。"
   },
   "BG30_MagicItem_303": {
    "keywords_remove": [
@@ -608,13 +610,11 @@
   },
   "BG34_Giant_082": {
    "text": "Avenge (4): Increase your maximum Gold by 1.",
-   "text_zh": "复仇（4）：你的铸币上限提高1枚。",
-   "reworked": true
+   "text_zh": "复仇（4）：你的铸币上限提高1枚。"
   },
   "BG34_Giant_082_G": {
    "text": "Avenge (4): Increase your maximum Gold by 2.",
-   "text_zh": "复仇（4）：你的铸币上限提高2枚。",
-   "reworked": true
+   "text_zh": "复仇（4）：你的铸币上限提高2枚。"
   },
   "BG34_Giant_202": {
    "hp": 3,
