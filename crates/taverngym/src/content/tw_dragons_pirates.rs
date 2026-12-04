@@ -193,7 +193,10 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 innate: Kw::CLEAVE,
                 rally: Some(|c, me, _| {
-                    if !c.friendly_where(me.side, |m| m.golden && m.eid != me.eid).is_empty() {
+                    if !c
+                        .friendly_where(me.side, |m| m.golden && m.eid != me.eid)
+                        .is_empty()
+                    {
                         c.give_kw(me.eid, Kw::DIVINE_SHIELD);
                     }
                 }),

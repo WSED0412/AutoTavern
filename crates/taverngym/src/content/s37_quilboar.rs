@@ -28,8 +28,16 @@ fn bonus_count(kw: Kw) -> i32 {
 /// A random Bonus Keyword the minion lacks (any if it has them all), until next turn.
 fn random_bonus_temp(c: &mut Ctx, eid: EntityId) {
     let have = c.find_any(eid).map_or(Kw::NONE, |m| m.kw);
-    let missing: Vec<Kw> = Kw::BONUS.iter().copied().filter(|k| !have.has(*k)).collect();
-    let pool = if missing.is_empty() { Kw::BONUS.to_vec() } else { missing };
+    let missing: Vec<Kw> = Kw::BONUS
+        .iter()
+        .copied()
+        .filter(|k| !have.has(*k))
+        .collect();
+    let pool = if missing.is_empty() {
+        Kw::BONUS.to_vec()
+    } else {
+        missing
+    };
     if let Some(&k) = c.g.rng.pick(&pool) {
         c.give_kw_temp(eid, k);
     }
@@ -158,9 +166,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         return;
                     };
                     if *side != me.side
-                        || !c
-                            .minion(*attacker)
-                            .is_some_and(|m| crate::script::minion_has(m, crate::script::Hook::Rally))
+                        || !c.minion(*attacker).is_some_and(|m| {
+                            crate::script::minion_has(m, crate::script::Hook::Rally)
+                        })
                     {
                         return;
                     }
@@ -246,7 +254,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     let Event::GemPlayed { side, target } = e else {
                         return;
                     };
-                    if *side != me.side || c.find_any(*target).is_some_and(|m| m.has(Kw::RESILIENT)) {
+                    if *side != me.side || c.find_any(*target).is_some_and(|m| m.has(Kw::RESILIENT))
+                    {
                         return;
                     }
                     let key = db().normal_of(me.card);

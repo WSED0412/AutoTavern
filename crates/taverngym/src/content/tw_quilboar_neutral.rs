@@ -286,7 +286,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG34_Giant_205",
             Script {
                 end_of_turn: Some(|c, me| {
-                    let n = c.player_ref(me.side).map_or(0, |p| p.stats.tavern_spells_cast_turn);
+                    let n = c
+                        .player_ref(me.side)
+                        .map_or(0, |p| p.stats.tavern_spells_cast_turn);
                     let k = 3 * me.g() * (1 + n);
                     for (t, _) in one_minion_per_type(c, me.side, |_| true) {
                         c.buff(t, k, k);
@@ -394,7 +396,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG34_Giant_604",
             Script {
-                activate: Some((1, TargetSpec::None, |c, me, _| c.add_max_gold(me.side, me.g()))),
+                activate: Some((1, TargetSpec::None, |c, me, _| {
+                    c.add_max_gold(me.side, me.g())
+                })),
                 ..E
             },
         ),

@@ -139,9 +139,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG37_054",
             Script {
-                avenge: Some((3, 3, |c, me| {
-                    buff_deity(c, me.side, 7 * me.g(), 7 * me.g())
-                })),
+                avenge: Some((3, 3, |c, me| buff_deity(c, me.side, 7 * me.g(), 7 * me.g()))),
                 ..E
             },
         ),
@@ -157,9 +155,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                 }),
                 listens: ev::SUMMONED,
-                shown: Some(|c, sh| {
-                    vec![3 * sh.g() * (1 + discarded(c, sh.side))]
-                }),
+                shown: Some(|c, sh| vec![3 * sh.g() * (1 + discarded(c, sh.side))]),
                 ..E
             },
         ),

@@ -41,9 +41,9 @@ fn get_random_elementals(c: &mut Ctx, me: Me, n: i32) {
     let tier = c.tier(me.side);
     let own = db().normal_of(me.card);
     for _ in 0..n {
-        if let Some(x) =
-            c.random_minion(|d| d.races.intersects(Races::ELEMENTAL) && d.tier <= tier && d.cid != own)
-        {
+        if let Some(x) = c.random_minion(|d| {
+            d.races.intersects(Races::ELEMENTAL) && d.tier <= tier && d.cid != own
+        }) {
             c.give_card(me.side, x);
         }
     }
@@ -174,14 +174,18 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG37_014",
             Script {
                 deathrattle: Some(|c, me| {
-                    let n = c.player_ref(me.side).map_or(0, |p| p.stats.elementals_played);
+                    let n = c
+                        .player_ref(me.side)
+                        .map_or(0, |p| p.stats.elementals_played);
                     let k = 2 * (1 + n);
                     for _ in 0..me.g() {
                         buff_elementals(c, me.side, k, k);
                     }
                 }),
                 shown: Some(|c, sh| {
-                    let n = c.player_ref(sh.side).map_or(0, |p| p.stats.elementals_played);
+                    let n = c
+                        .player_ref(sh.side)
+                        .map_or(0, |p| p.stats.elementals_played);
                     vec![2 * (1 + n), 2 * (1 + n)]
                 }),
                 ..E

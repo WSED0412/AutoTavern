@@ -12,16 +12,15 @@ const MAX_BOARD: usize = 7;
 fn discover_gifted(c: &mut Ctx, side: Side, source: CardId, f: impl Fn(&CardDef) -> bool) {
     let turn = c.g.turn;
     let d = db();
-    let cands: Vec<CardId> = c
-        .g
-        .universe
-        .iter()
-        .copied()
-        .filter(|x| {
-            let def = d.get(*x);
-            f(def) && c.g.pool.get(*x) > 0 && crate::recruit::gift_discoverable(def, turn)
-        })
-        .collect();
+    let cands: Vec<CardId> =
+        c.g.universe
+            .iter()
+            .copied()
+            .filter(|x| {
+                let def = d.get(*x);
+                f(def) && c.g.pool.get(*x) > 0 && crate::recruit::gift_discoverable(def, turn)
+            })
+            .collect();
     let gifts = super::gifts::window_gifts(c);
     let options = super::gifts::gifted_options(c, side, &cands, 3, &gifts, Races::NONE, false);
     c.offer_discover(side, source, options);
@@ -29,8 +28,16 @@ fn discover_gifted(c: &mut Ctx, side: Side, source: CardId, f: impl Fn(&CardDef)
 
 fn random_bonus_temp(c: &mut Ctx, eid: EntityId) {
     let have = c.find_any(eid).map_or(Kw::NONE, |m| m.kw);
-    let missing: Vec<Kw> = Kw::BONUS.iter().copied().filter(|k| !have.has(*k)).collect();
-    let pool = if missing.is_empty() { Kw::BONUS.to_vec() } else { missing };
+    let missing: Vec<Kw> = Kw::BONUS
+        .iter()
+        .copied()
+        .filter(|k| !have.has(*k))
+        .collect();
+    let pool = if missing.is_empty() {
+        Kw::BONUS.to_vec()
+    } else {
+        missing
+    };
     if let Some(&k) = c.g.rng.pick(&pool) {
         c.give_kw_temp(eid, k);
     }
@@ -41,7 +48,9 @@ fn board_types(c: &Ctx, side: Side) -> i32 {
     for m in c.boards[side].iter().filter(|m| m.alive()) {
         all = Races(all.0 | m.races.0);
     }
-    (0..Races::COUNT).filter(|i| all.intersects(Races(1 << i))).count() as i32
+    (0..Races::COUNT)
+        .filter(|i| all.intersects(Races(1 << i)))
+        .count() as i32
 }
 
 fn spell(f: crate::script::FxT, target: TargetSpec) -> Script {
@@ -221,7 +230,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     let cards: Vec<CardId> = c.cs[me.side]
                         .dead
                         .iter()
-                        .filter(|d| d.eid != me.eid && db().get(d.card).races.intersects(Races::MECH))
+                        .filter(|d| {
+                            d.eid != me.eid && db().get(d.card).races.intersects(Races::MECH)
+                        })
                         .take(2 * me.g() as usize)
                         .map(|d| d.card)
                         .collect();
@@ -553,7 +564,10 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         // by `hand_start_of_turn`).
         (
             "BG37_Giant_880",
-            spell(|c, me, _| c.gain_gold(me.side, 2 * (1 + me.data.max(0))), TargetSpec::None),
+            spell(
+                |c, me, _| c.gain_gold(me.side, 2 * (1 + me.data.max(0))),
+                TargetSpec::None,
+            ),
         ),
         // Timewarped Telescope: Discover a minion of your most common type with a Dark Gift.
         (
@@ -591,8 +605,15 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         return;
                     };
                     let gifts = super::gifts::window_gifts(c);
-                    let opts =
-                        super::gifts::gifted_options(c, me.side, &[card], 1, &gifts, Races::NONE, false);
+                    let opts = super::gifts::gifted_options(
+                        c,
+                        me.side,
+                        &[card],
+                        1,
+                        &gifts,
+                        Races::NONE,
+                        false,
+                    );
                     match opts.into_iter().next() {
                         Some(item) => {
                             c.add_to_hand(me.side, item);

@@ -30,9 +30,7 @@ fn nightmare(c: &mut Ctx, me: Me, own: &str) {
     let own = cid(own);
     let is_own = host_card(c, me).is_some_and(|h| db().normal_of(h) == own);
     if is_own {
-        let Some(t) =
-            c.random_friendly(me.side, |m| m.eid != me.eid && m.is(Races::UNDEAD))
-        else {
+        let Some(t) = c.random_friendly(me.side, |m| m.eid != me.eid && m.is(Races::UNDEAD)) else {
             return;
         };
         if let Some(m) = c.minion_mut(t) {
@@ -138,11 +136,15 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG37_870",
             Script {
-                activate: Some((0, TargetSpec::FriendlyRaceOther(Races::UNDEAD), |c, me, t| {
-                    c.destroy(t);
-                    c.resolve_deaths();
-                    c.gain_gold(me.side, 2 * me.g());
-                })),
+                activate: Some((
+                    0,
+                    TargetSpec::FriendlyRaceOther(Races::UNDEAD),
+                    |c, me, t| {
+                        c.destroy(t);
+                        c.resolve_deaths();
+                        c.gain_gold(me.side, 2 * me.g());
+                    },
+                )),
                 ..E
             },
         ),
@@ -173,11 +175,15 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG37_871",
             Script {
-                activate: Some((1, TargetSpec::FriendlyRaceOther(Races::UNDEAD), |c, me, t| {
-                    for _ in 0..me.g() {
-                        c.cast_spell(me.side, cid(UNHOLY_RITUAL), 0, t, 0);
-                    }
-                })),
+                activate: Some((
+                    1,
+                    TargetSpec::FriendlyRaceOther(Races::UNDEAD),
+                    |c, me, t| {
+                        for _ in 0..me.g() {
+                            c.cast_spell(me.side, cid(UNHOLY_RITUAL), 0, t, 0);
+                        }
+                    },
+                )),
                 ..E
             },
         ),

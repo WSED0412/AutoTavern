@@ -67,7 +67,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG37_864",
             Script {
                 battlecry: Some(|c, me, _| {
-                    let n = c.player_ref(me.side).map_or(0, |p| p.stats.tavern_spells_cast_turn);
+                    let n = c
+                        .player_ref(me.side)
+                        .map_or(0, |p| p.stats.tavern_spells_cast_turn);
                     let k = 6 * me.g() * (1 + n);
                     let hand: Vec<EntityId> =
                         c.hand_minions(me.side).into_iter().map(|x| x.0).collect();
@@ -78,7 +80,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                 }),
                 shown: Some(|c, sh| {
-                    let n = c.player_ref(sh.side).map_or(0, |p| p.stats.tavern_spells_cast_turn);
+                    let n = c
+                        .player_ref(sh.side)
+                        .map_or(0, |p| p.stats.tavern_spells_cast_turn);
                     let k = 6 * sh.g() * (1 + n);
                     vec![k, k]
                 }),
@@ -119,7 +123,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 end_of_turn: Some(|c, me| {
                     let Some((card, data)) = c.player_ref(me.side).and_then(|p| {
                         p.hand.iter().find_map(|h| match h.item {
-                            Item::Spell { card, data } if is_tavern_spell(card) => Some((card, data)),
+                            Item::Spell { card, data } if is_tavern_spell(card) => {
+                                Some((card, data))
+                            }
                             _ => None,
                         })
                     }) else {
@@ -162,7 +168,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BGS_020s",
             Script {
                 spell: Some(|c, me, _| {
-                    if c.friendly_where(me.side, |m| m.is(Races::MURLOC)).is_empty() {
+                    if c.friendly_where(me.side, |m| m.is(Races::MURLOC))
+                        .is_empty()
+                    {
                         return;
                     }
                     let tier = c.tier(me.side);

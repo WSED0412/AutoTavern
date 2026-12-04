@@ -31,11 +31,12 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                             p.gold = 0;
                         }
                         timewarp::open(c, me.side, true);
-                    } else if turn == 2 && c.power_counter(me.side, me.card) < ETERNUS_GOLD {
-                        if let Some(p) = c.player(me.side) {
-                            for h in p.hand.iter_mut() {
-                                h.locked = ETERNUS_LOCK;
-                            }
+                    } else if turn == 2
+                        && c.power_counter(me.side, me.card) < ETERNUS_GOLD
+                        && let Some(p) = c.player(me.side)
+                    {
+                        for h in p.hand.iter_mut() {
+                            h.locked = ETERNUS_LOCK;
                         }
                     }
                 }),
@@ -63,10 +64,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 }),
                 listens: ev::GOLD_SPENT,
                 shown: Some(|c, sh| {
-                    vec![
-                        ETERNUS_GOLD,
-                        super::heroes::shown_left(c, sh, ETERNUS_GOLD),
-                    ]
+                    vec![ETERNUS_GOLD, super::heroes::shown_left(c, sh, ETERNUS_GOLD)]
                 }),
                 ..E
             }),

@@ -40,9 +40,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     if c.counter_perm(me.side, me.eid, 1) >= 5 {
                         let tier = c.tier(me.side);
                         for _ in 0..me.g() {
-                            if let Some(x) =
-                                c.random_minion(|d| d.races.intersects(Races::DEMON) && d.tier <= tier)
-                            {
+                            if let Some(x) = c.random_minion(|d| {
+                                d.races.intersects(Races::DEMON) && d.tier <= tier
+                            }) {
                                 c.give_card(me.side, db().golden_of(x));
                             }
                         }
@@ -165,10 +165,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG37_Giant_502",
             Script {
-                activate: Some((1, TargetSpec::FriendlyRaceOther(Races::DEMON), |c, me, t| {
-                    c.buff(t, 0, 15 * me.g());
-                    c.give_kw(t, Kw::RESILIENT);
-                })),
+                activate: Some((
+                    1,
+                    TargetSpec::FriendlyRaceOther(Races::DEMON),
+                    |c, me, t| {
+                        c.buff(t, 0, 15 * me.g());
+                        c.give_kw(t, Kw::RESILIENT);
+                    },
+                )),
                 ..E
             },
         ),

@@ -6,7 +6,13 @@ use super::*;
 
 pub const ECHOING_ROAR: &str = "BG28_814";
 pub const DRAGONSTORM: &str = "BG37_311";
-const CHROMADRAKES: [&str; 5] = ["BG34_634t", "BG34_635t", "BG34_636t", "BG34_637t", "BG34_638t"];
+const CHROMADRAKES: [&str; 5] = [
+    "BG34_634t",
+    "BG34_635t",
+    "BG34_636t",
+    "BG34_637t",
+    "BG34_638t",
+];
 
 fn attach(c: &mut Ctx, t: EntityId, card: CardId) {
     if let Some(m) = c.minion_mut(t) {
@@ -29,7 +35,13 @@ pub fn trigger_end_of_turn(c: &mut Ctx, side: Side, eid: EntityId, times: u32) {
         .into_iter()
         .filter(|x| x.0 == eid)
         .collect();
-    c.run_board_hook_on(side, snap, |s| s.end_of_turn, times, "triggered end of turn");
+    c.run_board_hook_on(
+        side,
+        snap,
+        |s| s.end_of_turn,
+        times,
+        "triggered end of turn",
+    );
 }
 
 fn buff_dragons(c: &mut Ctx, side: Side, a: i32, h: i32, except: EntityId) {
@@ -271,7 +283,12 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG37_Giant_401",
             Script {
                 activate: Some((3, TargetSpec::None, |c, me, _| {
-                    c.run_board_hook(me.side, |s| s.end_of_turn, me.g() as u32, "triggered end of turn")
+                    c.run_board_hook(
+                        me.side,
+                        |s| s.end_of_turn,
+                        me.g() as u32,
+                        "triggered end of turn",
+                    )
                 })),
                 ..E
             },
@@ -290,12 +307,12 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         let options: Vec<Item> = cards
                             .into_iter()
                             .map(|x| {
-                            if db().get(x).is_minion() {
-                                Item::Minion(c.new_minion(me.side, x))
-                            } else {
-                                Item::spell(x)
-                            }
-                        })
+                                if db().get(x).is_minion() {
+                                    Item::Minion(c.new_minion(me.side, x))
+                                } else {
+                                    Item::spell(x)
+                                }
+                            })
                             .collect();
                         c.offer_discover(me.side, me.card, options);
                     }

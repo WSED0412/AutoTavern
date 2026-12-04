@@ -222,7 +222,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                             continue;
                         }
                         let b = random_bounty(c);
-                        let old = std::mem::replace(&mut c.g.players[p].shop[i].item, Item::spell(b));
+                        let old =
+                            std::mem::replace(&mut c.g.players[p].shop[i].item, Item::spell(b));
                         if let Item::Minion(m) = old {
                             c.g.pool.return_minion(&m);
                         }

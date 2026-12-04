@@ -211,7 +211,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG37_323",
             Script {
-                avenge: Some((4, 4, |c, me| add_spell_extra(c, me.side, me.g(), 2 * me.g()))),
+                avenge: Some((4, 4, |c, me| {
+                    add_spell_extra(c, me.side, me.g(), 2 * me.g())
+                })),
                 ..E
             },
         ),

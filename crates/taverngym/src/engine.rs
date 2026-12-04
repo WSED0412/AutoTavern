@@ -2392,7 +2392,9 @@ impl<'g> Ctx<'g> {
             m.give(Kw::REBORN);
         }
         // Where the most recent Aberration died (37.2).
-        let pos = self.cs[side].last_aberration_pos.min(self.boards[side].len());
+        let pos = self.cs[side]
+            .last_aberration_pos
+            .min(self.boards[side].len());
         if self.board_full(side) {
             self.cs[side].waiting.push(SpaceReq::Deity(m));
             return;

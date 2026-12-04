@@ -37,7 +37,9 @@ fn get_magnetic_mechs(c: &mut Ctx, side: Side, n: i32) {
 
 fn discover_magnetic(c: &mut Ctx, me: Me) {
     let tier = c.tier(me.side);
-    c.discover_minion(me.side, me.card, 3, |d| is_magnetic_mech(d) && d.tier <= tier);
+    c.discover_minion(me.side, me.card, 3, |d| {
+        is_magnetic_mech(d) && d.tier <= tier
+    });
 }
 
 fn cast(c: &mut Ctx, side: Side, card: &str, target: EntityId) {
@@ -261,10 +263,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         return;
                     }
                     for _ in 0..me.g() {
-                        let t = c
-                            .random_friendly(me.side, |m| {
-                                m.eid != me.eid && !m.has(Kw::DIVINE_SHIELD)
-                            });
+                        let t = c.random_friendly(me.side, |m| {
+                            m.eid != me.eid && !m.has(Kw::DIVINE_SHIELD)
+                        });
                         match t {
                             Some(t) => c.give_kw(t, Kw::DIVINE_SHIELD),
                             None => return,
@@ -316,7 +317,10 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     let Event::Magnetized { side, host, card } = e else {
                         return;
                     };
-                    if *side != me.side || *host != me.eid || !db().get(*card).races.intersects(Races::MECH) {
+                    if *side != me.side
+                        || *host != me.eid
+                        || !db().get(*card).races.intersects(Races::MECH)
+                    {
                         return;
                     }
                     let before = c.minion(me.eid).map_or(0, |m| m.counter);
@@ -366,7 +370,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG37_176",
             Script {
                 on_event: Some(|c, me, e| {
-                    if let Event::ShieldLost { side, prevented, .. } = e
+                    if let Event::ShieldLost {
+                        side, prevented, ..
+                    } = e
                         && *side == me.side
                         && *prevented > 0
                     {
@@ -397,7 +403,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG37_Giant_171",
             Script {
                 end_of_turn: Some(|c, me| {
-                    let n = c.friendly_where(me.side, |m| m.has(Kw::DIVINE_SHIELD)).len() as i32;
+                    let n = c
+                        .friendly_where(me.side, |m| m.has(Kw::DIVINE_SHIELD))
+                        .len() as i32;
                     for _ in 0..me.g() * (1 + n) {
                         cast(c, me.side, SANCTIFY, 0);
                     }
