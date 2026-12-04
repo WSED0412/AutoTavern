@@ -294,6 +294,13 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         c.buff(t, k, k);
                     }
                 }),
+                shown: Some(|c, sh| {
+                    let n = c
+                        .player_ref(sh.side)
+                        .map_or(0, |p| p.stats.tavern_spells_cast_turn);
+                    let k = 3 * sh.g() * (1 + n);
+                    vec![k, k]
+                }),
                 ..E
             },
         ),

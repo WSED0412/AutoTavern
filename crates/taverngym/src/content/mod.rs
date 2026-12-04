@@ -518,6 +518,27 @@ pub fn effect_target_spec(spell: CardId) -> Option<TargetSpec> {
     })
 }
 
+/// The target for `spell` cast by an effect "on `prefer` if possible": 0 for a spell without a
+/// target, `prefer` when the spell may target it, else a random legal target; None when the spell
+/// has no legal target (it is not cast).
+pub fn aim_effect_spell(
+    c: &mut Ctx,
+    side: Side,
+    spell: CardId,
+    prefer: EntityId,
+) -> Option<EntityId> {
+    let spec = effect_target_spec(spell).unwrap_or(TargetSpec::None);
+    if spec == TargetSpec::None {
+        return Some(0);
+    }
+    let opts = c.legal_targets(side, spec, 0);
+    if opts.contains(&prefer) {
+        Some(prefer)
+    } else {
+        c.g.rng.pick(&opts).copied()
+    }
+}
+
 /// Whether a minion counts as "of your type `t`" for offers that follow the warband (the Dark Gift
 /// button): it has the type, or it is a typeless minion tied to the type in the client data
 /// (`assoc`: Nadina the Red for Dragons, Disguised Graverobber for Undead). General neutral minions
@@ -696,6 +717,27 @@ pub fn aimed_at_me(c: &Ctx, me: Me, e: &Event) -> bool {
     c.cast_from_hand
         && matches!(e, Event::SpellCast { side, target, .. }
             if *side == me.side && *target == me.eid)
+}
+
+/// One use of a minion's "(N times per turn)" effect, counted on the minion itself
+/// (`flag::TURN_USES`, cleared by `reset_turn_uses`): false once its `limit` uses are spent.
+/// Each copy has its own uses.
+pub fn use_per_turn(c: &mut Ctx, eid: EntityId, limit: i32) -> bool {
+    let Some(m) = c.minion_mut(eid) else {
+        return false;
+    };
+    if m.counter >= limit {
+        return false;
+    }
+    m.counter += 1;
+    true
+}
+
+/// `start_of_turn` of a `flag::TURN_USES` minion: its uses start again.
+pub fn reset_turn_uses(c: &mut Ctx, me: Me) {
+    if let Some(m) = c.minion_mut(me.eid) {
+        m.counter = 0;
+    }
 }
 
 /// Hold the hand card `hid`: locked until its own condition lets go of it

@@ -43,14 +43,15 @@ fn random_bonus_temp(c: &mut Ctx, eid: EntityId) {
     }
 }
 
+/// Minion types among `side`'s minions, each minion counting for one type at most (an All-type
+/// minion is one type, not every type).
 fn board_types(c: &Ctx, side: Side) -> i32 {
-    let mut all = Races::NONE;
-    for m in c.boards[side].iter().filter(|m| m.alive()) {
-        all = Races(all.0 | m.races.0);
-    }
-    (0..Races::COUNT)
-        .filter(|i| all.intersects(Races(1 << i)))
-        .count() as i32
+    let races: Vec<Races> = c.boards[side]
+        .iter()
+        .filter(|m| m.alive())
+        .map(|m| m.races)
+        .collect();
+    distinct_types_of(&races)
 }
 
 fn spell(f: crate::script::FxT, target: TargetSpec) -> Script {
@@ -406,7 +407,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }) else {
                         return;
                     };
-                    let Some(card) = c.minion(t).map(|m| m.card) else {
+                    let Some(card) = c.minion(t).map(|m| db().normal_of(m.card)) else {
                         return;
                     };
                     for _ in 0..me.g() {
@@ -545,9 +546,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         let Some(s) = c.random_spell(|d| d.tier <= tier && d.cid != own) else {
                             return;
                         };
-                        let target = match script(s) {
-                            Some(x) if x.spell_target != TargetSpec::None => t,
-                            _ => 0,
+                        let Some(target) = aim_effect_spell(c, me.side, s, t) else {
+                            continue;
                         };
                         c.cast_spell(me.side, s, 0, target, 0);
                     }

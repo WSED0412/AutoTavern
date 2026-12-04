@@ -483,6 +483,10 @@ pub struct ShopSlot {
     /// Buy price override for this card (Chillmere Mosaic: "They cost (1)").
     #[serde(default)]
     pub price: Option<i32>,
+    /// Gold taken off this card's price by effects ("reduce the cost of ... by (1)"), applied
+    /// after the price and the auras (`Game::slot_price`).
+    #[serde(default)]
+    pub discount: i32,
     /// Kept from last turn by a Freeze: not a new card of the turn-start refill (effects
     /// that act on the cards a Refresh brought in skip it).
     #[serde(default)]
@@ -501,6 +505,7 @@ impl ShopSlot {
             item,
             frozen: false,
             price: None,
+            discount: 0,
             kept: false,
             filled: false,
         }

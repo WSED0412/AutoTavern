@@ -503,6 +503,9 @@ pub struct Ctx<'g> {
     pub frames: Vec<CombatFrame>,
     /// Card whose effect is currently resolving (for log attribution).
     pub src: Option<CardId>,
+    /// The Deathrattle running now is one the minion gained (`Minion::gained_dr`), not its own
+    /// card's or a Magnetized card's (Recurring Nightmare on another Nightmare).
+    pub dr_gained: bool,
     /// Spell being cast from hand: the Spellcraft minion that gave it (0 = none).
     pub cast_src: EntityId,
     /// The card the player is casting from hand right now (None otherwise).
@@ -624,6 +627,7 @@ impl<'g> Ctx<'g> {
             cast_from_hand: false,
             cast_hid: 0,
             timewarp_purchase: [false; 2],
+            dr_gained: false,
             physical_spell_uses: Vec::new(),
             in_cast: false,
             spell_phase: 0,
@@ -868,6 +872,7 @@ impl<'g> Ctx<'g> {
             apply_bonuses(&self.g.cfg, &self.g.players[p], &mut m);
             crate::content::trinket_on_create(&self.g.players[p], &mut m);
         }
+        crate::content::s37_undead::sergeant_seen(&mut m);
         m
     }
 
@@ -948,7 +953,7 @@ impl<'g> Ctx<'g> {
 
     /// Run one complete summon/effect batch before triples may free any board slots.
     /// Nested effects inherit the outer suppression; combat never checks triples.
-    fn with_deferred_triples<R>(&mut self, f: impl FnOnce(&mut Self) -> R) -> R {
+    pub(crate) fn with_deferred_triples<R>(&mut self, f: impl FnOnce(&mut Self) -> R) -> R {
         if self.combat {
             return f(self);
         }
@@ -1435,7 +1440,7 @@ impl<'g> Ctx<'g> {
     /// The lasting copy of a minion that is fighting on `side`: on its owner's warband, or
     /// on the ghost's (`last_board` of the dead player: what a ghost gains for good
     /// stays on its warband). None outside combat and for a minion made in this combat.
-    fn warband_minion_mut(&mut self, side: Side, eid: EntityId) -> Option<&mut Minion> {
+    pub(crate) fn warband_minion_mut(&mut self, side: Side, eid: EntityId) -> Option<&mut Minion> {
         if !self.combat {
             return None;
         }
@@ -1970,7 +1975,8 @@ impl<'g> Ctx<'g> {
                     .count() as u32
             });
         }
-        for card in cards() {
+        let own = 1 + m.attached.len();
+        for (k, card) in cards().enumerate() {
             let Some(s) = script(card) else { continue };
             let Some(dr) = s.deathrattle else { continue };
             let golden = if card == m.card {
@@ -1989,7 +1995,9 @@ impl<'g> Ctx<'g> {
                     data: m.killed_by as i32,
                 };
                 let prev_src = self.src.replace(me.card);
+                let prev_gained = std::mem::replace(&mut self.dr_gained, k >= own);
                 dr(self, me);
+                self.dr_gained = prev_gained;
                 self.src = prev_src;
                 self.bump_player_stat(side, |st| st.deathrattles_triggered += 1);
                 self.emit(Event::DeathrattleTriggered { side, eid: m.eid });
@@ -3209,6 +3217,7 @@ impl<'g> Ctx<'g> {
                 // A minion made before the player's Portrait came (a Brann bought from the
                 // Tavern) is theirs now (Bronzebeard Portrait's types).
                 crate::content::trinket_on_create(&self.g.players[p], m);
+                crate::content::s37_undead::sergeant_seen(m);
                 m.eid
             }
             _ => match self.deliver_hid.take() {

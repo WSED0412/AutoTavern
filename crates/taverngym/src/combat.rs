@@ -639,7 +639,7 @@ pub fn do_attack(ctx: &mut Ctx, side: Side, attacker: EntityId, defender: Entity
     ctx.keep_venom = cleave && venom;
     // Resilient: the attacked minion takes half damage, rounded up.
     let to_defender = if ctx.minion(defender).is_some_and(|m| m.has(Kw::RESILIENT)) {
-        (atk_a + 1) / 2
+        atk_a - atk_a / 2
     } else {
         atk_a
     };

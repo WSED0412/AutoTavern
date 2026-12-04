@@ -258,14 +258,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     {
                         return;
                     }
-                    let key = db().normal_of(me.card);
-                    if c.turn_data(me.side, key) >= 3 * me.g() {
+                    if !use_per_turn(c, me.eid, 3 * me.g()) {
                         return;
                     }
-                    c.add_turn_data(me.side, key, 1);
                     c.give_kw_temp(*target, Kw::RESILIENT);
                 }),
                 listens: ev::GEM_PLAYED,
+                flags: flag::TURN_USES,
+                start_of_turn: Some(reset_turn_uses),
                 ..E
             },
         ),

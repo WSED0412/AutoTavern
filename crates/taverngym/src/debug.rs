@@ -1423,6 +1423,15 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
                     return Err(format!("{id} is not a Deity"));
                 }
                 g.deity = Some(c);
+                // The lobby has one Deity: the other players' Deities become it too (their own
+                // stats are kept).
+                for (q, pl) in g.players.iter_mut().enumerate() {
+                    if q != p
+                        && let Some(d) = pl.deity.as_mut()
+                    {
+                        d.card = c;
+                    }
+                }
                 let d = g.players[p].deity.get_or_insert(DeityState {
                     card: c,
                     atk,

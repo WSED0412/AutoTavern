@@ -7,6 +7,22 @@ use super::*;
 const ETERNUS_LOCK: u8 = 250;
 const ETERNUS_GOLD: i32 = 45;
 
+/// Eternus: a card bought in the turn 1 Major Timewarp is locked as it reaches the hand, so it
+/// cannot be played that turn (the Hero Power itself hears no events inside the Timewarp).
+pub fn eternus_lock_bought(c: &mut Ctx, side: Side, hid: EntityId) {
+    let power = cid("BG37_HERO_301p");
+    if c.g.turn != 1 {
+        return;
+    }
+    let Some(p) = c.player(side) else { return };
+    if p.power_of(power).is_none_or(|h| h.counter >= ETERNUS_GOLD) {
+        return;
+    }
+    if let Some(h) = p.hand.iter_mut().find(|h| h.hid == hid) {
+        h.locked = ETERNUS_LOCK;
+    }
+}
+
 fn passive(s: Script) -> Script {
     Script {
         flags: s.flags | flag::PASSIVE,
@@ -88,6 +104,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                 }),
                 listens: ev::BOUGHT,
+                // "Discover a Tier 1 minion": the Tier it would Discover now.
+                shown: Some(|c, sh| vec![(1 + c.turn_data(sh.side, sh.card)).clamp(1, 6)]),
                 ..E
             },
         ),

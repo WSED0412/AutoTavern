@@ -58,6 +58,17 @@ fn merge_mission<const GOAL: i32>(g: &mut crate::state::Minion, parts: &[crate::
         .unwrap_or(0);
 }
 
+/// Cunning Chameleon's `counter` with one more copied card: its two slots hold the card id + 1
+/// (bits 0-15 and 16-30; a golden Chameleon copies two).
+fn chameleon_copied(counter: i32, card: CardId) -> i32 {
+    let v = (card.idx() as i32 + 1) & 0x7fff;
+    if counter & 0xffff == 0 {
+        counter | v
+    } else {
+        counter | (v << 16)
+    }
+}
+
 pub fn scripts() -> Vec<(&'static str, Script)> {
     vec![
         // Manasaber: Deathrattle: summon two (four) 0/1 Cublings with Taunt.
@@ -122,8 +133,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             },
         ),
         // Cunning Chameleon: Activate (2): Discover 1 (2) Deathrattle minion(s); this copies
-        // their Deathrattles until next turn (the picks don't go to the hand). `counter` =
-        // how many copied Deathrattles to drop at the next turn start.
+        // their Deathrattles until next turn (the picks don't go to the hand). `counter` = the
+        // copied cards to drop at the next turn start (`chameleon_copied`), so a Deathrattle it
+        // gains for good after them stays.
         (
             "BG37_321",
             Script {
@@ -152,7 +164,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         && let Some(ch) = c.minion_mut((-picked.gift_data) as EntityId)
                     {
                         ch.gained_dr.push(picked.card);
-                        ch.counter += 1;
+                        ch.counter = chameleon_copied(ch.counter, picked.card);
                         let card = picked.card;
                         c.emit(Event::Discovered { side, card, hid: 0 });
                         return None;
@@ -161,9 +173,16 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 }),
                 start_of_turn: Some(|c, me| {
                     if let Some(m) = c.minion_mut(me.eid) {
-                        let n = (m.counter.max(0) as usize).min(m.gained_dr.len());
-                        let keep = m.gained_dr.len() - n;
-                        m.gained_dr.truncate(keep);
+                        for slot in [m.counter & 0xffff, (m.counter >> 16) & 0x7fff] {
+                            if slot == 0 {
+                                continue;
+                            }
+                            let card = CardId(slot as u32 - 1);
+                            if let Some(i) = m.gained_dr.iter().rposition(|x| x.idx() == card.idx())
+                            {
+                                m.gained_dr.remove(i);
+                            }
+                        }
                         m.counter = 0;
                     }
                 }),
@@ -271,7 +290,12 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 deathrattle: Some(|c, me| {
                     let b = &c.boards[me.side];
                     // The dead Rylak has left the board: its neighbours are now at pos-1, pos.
-                    let ids: Vec<EntityId> = [me.pos.checked_sub(1), Some(me.pos)]
+                    // Triggered while alive (Monstrous Macaw), they are on both sides of it.
+                    let slots = match b.iter().position(|m| m.eid == me.eid) {
+                        Some(i) => [i.checked_sub(1), Some(i + 1)],
+                        None => [me.pos.checked_sub(1), Some(me.pos)],
+                    };
+                    let ids: Vec<EntityId> = slots
                         .into_iter()
                         .flatten()
                         .filter_map(|i| b.get(i))

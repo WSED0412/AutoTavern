@@ -11,6 +11,15 @@ const TW_NIGHTMARE: &str = "BG37_Giant_822";
 const COLOSSUS: &str = "BG37_039";
 const ABOMINATION: &str = "BG30_124";
 const CRASHER: &str = "BG30_129";
+const SERGEANT: &str = "BG37_Giant_820";
+
+/// Timewarped Sergeant's "Attack last seen" after the player's bonuses were put on a new or
+/// newly held copy: those are not a gain of its own.
+pub fn sergeant_seen(m: &mut Minion) {
+    if db().normal_of(m.card) == crate::cardid!(SERGEANT) {
+        m.gift_data = m.atk;
+    }
+}
 
 fn undead_atk(c: &mut Ctx, side: Side, a: i32) {
     c.bump_player_stat(side, |s| s.undead_atk = s.undead_atk.saturating_add(a));
@@ -28,7 +37,8 @@ fn host_card(c: &Ctx, me: Me) -> Option<CardId> {
 /// this card); as that gained Deathrattle, summon it.
 fn nightmare(c: &mut Ctx, me: Me, own: &str) {
     let own = cid(own);
-    let is_own = host_card(c, me).is_some_and(|h| db().normal_of(h) == own);
+    // The gained copy summons even on a Nightmare host (whose own Deathrattle passes it on).
+    let is_own = !c.dr_gained && host_card(c, me).is_some_and(|h| db().normal_of(h) == own);
     if is_own {
         let Some(t) = c.random_friendly(me.side, |m| m.eid != me.eid && m.is(Races::UNDEAD)) else {
             return;
@@ -160,14 +170,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     if !aimed_at_me(c, me, e) {
                         return;
                     }
-                    let key = db().normal_of(me.card);
-                    if c.turn_data(me.side, key) >= 3 {
+                    if !use_per_turn(c, me.eid, 3) {
                         return;
                     }
-                    c.add_turn_data(me.side, key, 1);
                     summon_n(c, me, SKELETON, me.g() as usize, false);
                 }),
                 listens: ev::SPELL_CAST,
+                flags: flag::TURN_USES,
+                start_of_turn: Some(reset_turn_uses),
                 ..E
             },
         ),
@@ -236,20 +246,29 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         // ------------------------------------------------------------------ Timewarp
         // Timewarped Sergeant: Deathrattle: give your other minions +3 (+6) Health, improved
         // permanently (by the base) each time this gains Attack. `gift_data` = the Attack last
-        // seen, `counter` = improvements.
+        // seen (`sergeant_seen` keeps it level with the player's bonuses as the card is made and
+        // reaches the hand), `counter` = improvements (`flag::IMPROVES`). A "this game" bonus
+        // raising its Attack counts at the next stat change.
         (
-            "BG37_Giant_820",
+            SERGEANT,
             Script {
+                flags: flag::IMPROVES,
                 on_create: Some(|m| m.gift_data = m.atk),
+                on_merge: Some(|g, _| g.gift_data = g.atk),
                 on_stats: Some(|c, me| {
                     let Some((atk, seen)) = c.minion(me.eid).map(|m| (m.atk, m.gift_data)) else {
                         return;
                     };
                     if atk > seen {
-                        c.counter_perm(me.side, me.eid, 1);
+                        c.counter_perm(me.side, me.eid, me.g());
                     }
                     if let Some(m) = c.minion_mut(me.eid) {
                         m.gift_data = atk;
+                    }
+                    // The warband copy sees its own Attack now, so a bonus that reached both
+                    // copies in combat is not counted again after it.
+                    if let Some(m) = c.warband_minion_mut(me.side, me.eid) {
+                        m.gift_data = m.atk;
                     }
                 }),
                 deathrattle: Some(|c, me| {
@@ -258,12 +277,12 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         .map(|m| m.counter)
                         .or_else(|| c.dead_record(me.side, me.eid).map(|d| d.counter))
                         .unwrap_or(0);
-                    let k = 3 * me.g() * (1 + n);
+                    let k = 3 * me.g().saturating_add(n);
                     for t in c.friendly_where(me.side, |m| m.eid != me.eid) {
                         c.buff(t, 0, k);
                     }
                 }),
-                shown: Some(|_, sh| vec![3 * sh.g() * (1 + sh.counter())]),
+                shown: Some(|_, sh| vec![3 * sh.g().saturating_add(sh.counter())]),
                 ..E
             },
         ),

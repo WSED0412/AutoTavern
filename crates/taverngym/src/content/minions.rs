@@ -694,7 +694,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BGFYM_009",
             Script {
                 deathrattle: Some(|c, me| {
-                    if c.combat {
+                    // Triggered while N'Zoth is still alive (Monstrous Macaw): it does not sleep.
+                    if c.combat && !c.minion(me.eid).is_some_and(|m| m.alive()) {
                         c.cs[me.side].deity_awakened = false;
                         c.cs[me.side].aberration_deaths = 0;
                         c.cs[me.side].deity_eid = 0;

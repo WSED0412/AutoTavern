@@ -131,11 +131,10 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }) else {
                         return;
                     };
-                    let target = match script(card) {
-                        Some(s) if s.spell_target != TargetSpec::None => me.eid,
-                        _ => 0,
-                    };
                     for _ in 0..me.g() {
+                        let Some(target) = aim_effect_spell(c, me.side, card, me.eid) else {
+                            return;
+                        };
                         c.cast_spell(me.side, card, data, target, 0);
                     }
                 }),

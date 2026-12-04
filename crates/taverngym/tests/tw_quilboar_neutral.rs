@@ -206,12 +206,12 @@ fn nalaa_buffs_one_minion_of_each_type_at_the_end_of_turn() {
         .zip(&before)
         .map(|(a, b)| (a.0 - b.0, a.1 - b.1))
         .collect();
-    // One Tavern spell this turn: +6/+6 for each type's minion; all three are Quilboar.
-    assert!(
-        gains.iter().all(|x| x.0 == x.1 && x.0 % 6 == 0),
-        "{gains:?}"
-    );
-    assert!(gains.iter().any(|x| x.0 > 0), "{gains:?}");
+    // One Tavern spell this turn: +6/+6 to one minion of each type. Piper and Bonker are both
+    // Quilboar, so only one of them gets it; Nalaa (All types) covers another type.
+    assert_eq!(gains[0], (6, 6), "{gains:?}");
+    let mut quilboar = vec![gains[1], gains[2]];
+    quilboar.sort();
+    assert_eq!(quilboar, vec![(0, 0), (6, 6)], "{gains:?}");
 }
 
 #[test]

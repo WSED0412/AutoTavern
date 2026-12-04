@@ -126,11 +126,19 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     } else {
                         me.pos
                     };
-                    for e in c.summon_card(me.side, pos, cid(TENTACLE), 2 * me.g() as usize) {
-                        if let Some(m) = c.minion_mut(e) {
-                            m.atk = atk;
+                    // The Attack is the Tentacles' own before they are summoned, so "whenever you
+                    // summon" buffs (Tainted Tormentor) add to it.
+                    c.with_deferred_triples(|c| {
+                        for i in 0..2 * me.g() as usize {
+                            if c.board_full(me.side) {
+                                break;
+                            }
+                            let mut m = c.new_minion(me.side, cid(TENTACLE));
+                            let hp = m.hp;
+                            m.set_stats(atk, hp);
+                            c.summon(me.side, pos + i, m);
                         }
-                    }
+                    });
                 }),
                 ..E
             },
@@ -258,14 +266,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     if !aimed_at_me(c, me, e) {
                         return;
                     }
-                    let key = db().normal_of(me.card);
-                    if c.turn_data(me.side, key) >= 2 {
+                    if !use_per_turn(c, me.eid, 2) {
                         return;
                     }
-                    c.add_turn_data(me.side, key, 1);
                     give_n(c, me.side, GROWING_OOZE, me.g() as usize);
                 }),
                 listens: ev::SPELL_CAST,
+                flags: flag::TURN_USES,
+                start_of_turn: Some(reset_turn_uses),
                 ..E
             },
         ),
@@ -362,14 +370,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     if *side != me.side {
                         return;
                     }
-                    let key = db().normal_of(me.card);
-                    if c.turn_data(me.side, key) >= 3 * me.g() {
+                    if !use_per_turn(c, me.eid, 3 * me.g()) {
                         return;
                     }
-                    c.add_turn_data(me.side, key, 1);
                     c.give_card(me.side, *card);
                 }),
                 listens: ev::DISCARDED,
+                flags: flag::TURN_USES,
+                start_of_turn: Some(reset_turn_uses),
                 ..E
             },
         ),

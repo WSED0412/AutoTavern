@@ -6,11 +6,8 @@ use super::*;
 /// Lower the price of the Tavern card at slot `i` of `side` by `n` (not below 0).
 pub fn discount_slot(c: &mut Ctx, side: Side, i: usize, n: i32) {
     let Some(p) = c.owner[side] else { return };
-    let Some((price, _, _)) = c.g.slot_price(p, i) else {
-        return;
-    };
     if let Some(s) = c.g.players[p].shop.get_mut(i) {
-        s.price = Some((price - n).max(0));
+        s.discount = s.discount.saturating_add(n);
     }
 }
 

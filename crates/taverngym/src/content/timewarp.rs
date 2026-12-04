@@ -374,12 +374,16 @@ fn bought_inner(c: &mut Ctx, side: Side, item: Item) {
         c.cast_spell(side, card, 0, 0, 0);
         return;
     }
-    if c.g.cfg.experimental_mode {
-        c.add_timewarp_purchase(side, item);
+    let hid = if c.g.cfg.experimental_mode {
+        c.add_timewarp_purchase(side, item)
     } else if c.g.players[p].hand.len() >= c.g.cfg.hand_size {
         c.g.players[p].hand_queue.push(item);
+        None
     } else {
-        c.add_to_hand(side, item);
+        c.add_to_hand(side, item)
+    };
+    if let Some(hid) = hid {
+        super::s37_heroes::eternus_lock_bought(c, side, hid);
     }
 }
 

@@ -1547,6 +1547,8 @@ impl Game {
                 {
                     price = 2;
                 }
+                // Discounts this card has received (Crooked Banker).
+                price = (price - s.discount).max(0);
                 // Pilgrimp Sticker: one Demon each turn costs Health.
                 let pilgrimp = crate::cardid!("BG32_MagicItem_821");
                 if m.is(Races::DEMON)
@@ -1569,11 +1571,10 @@ impl Game {
             }
             Item::Spell { .. } => {
                 // A slot price set by an effect (Bounties that cost (1), "reduce the cost").
-                let price = s.price.unwrap_or_else(|| {
-                    (self.spell_price(p, card)
-                        - crate::content::s37_pirates::concierge_discount(pl, card))
-                    .max(0)
-                });
+                let price = (s.price.unwrap_or_else(|| self.spell_price(p, card))
+                    - crate::content::s37_pirates::concierge_discount(pl, card)
+                    - s.discount)
+                    .max(0);
                 // Bazaar Sticker: one Tavern spell each turn costs Health.
                 let bazaar = crate::cardid!("BG32_MagicItem_822");
                 if crate::content::is_tavern_spell(card)
