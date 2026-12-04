@@ -5060,6 +5060,10 @@ fn bonus_of(
     } else if normal == ids.paradox_t6 {
         atk += 4 * g * (st.battlecries_triggered as i64);
         hp += 4 * g * (st.battlecries_triggered as i64);
+    } else if normal == crate::cardid!("BG37_Giant_523") {
+        // Timewarped Duke (37.2): +4/+4 (+8/+8) for each card discarded this game.
+        atk += 4 * g * (st.cards_discarded as i64);
+        hp += 4 * g * (st.cards_discarded as i64);
     } else if normal == ids.boom_monster {
         // Dr. Boom's Monster: +2/+2 (+4/+4) for each time you've Magnetized this game.
         atk += 2 * g * (st.magnetized as i64);

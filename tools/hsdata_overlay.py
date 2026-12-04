@@ -46,6 +46,7 @@ POOL_TAGS = {"minion": "IS_BACON_POOL_MINION", "hero": "BACON_HERO_CAN_BE_DRAFTE
              "timewarp": "BACON_TIMEWARPED"}
 PLACEHOLDER = re.compile(r"\{\d+\}")
 SCRIPT_NUM = re.compile(r"\{(\d+)\}")
+ACTIVATE_COST = re.compile(r"Activate\s*\(\{\d+\}\)")
 PLURAL = re.compile(r"(\d+)(\s*)\|4\(([^,()]*),\s*([^()]*)\)")
 
 
@@ -101,6 +102,9 @@ def resolve(text, tags):
     plural form of "N |4(time, times)". Placeholders without a number tag stay."""
     def num(m):
         return tags.get(f"TAG_SCRIPT_DATA_NUM_{int(m.group(1)) + 1}") or m.group(0)
+    # "Activate ({n})" is the button's Gold cost: INTERACTABLE_OBJECT_COST, 0 when absent.
+    text = ACTIVATE_COST.sub(
+        lambda m: f"Activate ({tags.get('INTERACTABLE_OBJECT_COST') or '0'})", text)
     text = SCRIPT_NUM.sub(num, text)
     return PLURAL.sub(lambda m: m.group(1) + m.group(2)
                       + (m.group(3) if m.group(1) == "1" else m.group(4)), text)

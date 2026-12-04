@@ -79,6 +79,8 @@ mod putricide;
 mod quilboar;
 mod quilboar_p1;
 mod season37;
+mod s37_aberrations;
+mod s37_heroes;
 mod spells;
 mod spells_p2;
 mod tier7;
@@ -204,6 +206,8 @@ pub fn all_scripts() -> Vec<(&'static str, Script)> {
     v.extend(tw_murlocs_mechs::scripts());
     v.extend(tw_quilboar_neutral::scripts());
     v.extend(season37::scripts());
+    v.extend(s37_aberrations::scripts());
+    v.extend(s37_heroes::scripts());
     v.extend(tw_spells::scripts());
     v
 }
@@ -339,6 +343,8 @@ pub fn on_discard(c: &mut Ctx, side: Side, card: CardId) {
         }
         // Corrupted Coin: increase max Gold by 2.
         "BG36_303" => c.add_max_gold(side, 2),
+        // Growing Ooze (37.2).
+        s37_aberrations::GROWING_OOZE => s37_aberrations::growing_ooze_discarded(c, side),
         _ => {}
     }
 }
