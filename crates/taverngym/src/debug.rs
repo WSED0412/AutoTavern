@@ -1010,6 +1010,9 @@ pub enum DebugCmd {
         keywords: Option<Vec<String>>,
         golden: Option<bool>,
         attach: Option<String>,
+        /// The minion's own counter (improvements, Mission progress...).
+        #[serde(default)]
+        counter: Option<i32>,
     },
     ClearZone {
         p: PlayerId,
@@ -1280,6 +1283,7 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
             keywords,
             golden,
             attach,
+            counter,
         } => {
             check(p)?;
             let attach = match attach {
@@ -1306,6 +1310,9 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
                 if record {
                     m.record(None, crate::state::ModKind::Set, m.atk, m.max_hp);
                 }
+            }
+            if let Some(n) = counter {
+                m.counter = n;
             }
             if let Some(ks) = keywords {
                 let mut k = Kw::NONE;

@@ -228,6 +228,7 @@ fn dark_gifts_on_a_minion_show_their_counters() {
                 keywords: None,
                 golden: None,
                 attach: Some(gift.into()),
+                counter: None,
             },
         )
         .unwrap();
