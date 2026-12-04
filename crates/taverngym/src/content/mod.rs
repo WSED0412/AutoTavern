@@ -90,6 +90,7 @@ mod s37_murlocs;
 pub mod s37_pirates;
 mod s37_quilboar;
 pub mod s37_undead;
+mod s37_neutral;
 mod spells;
 mod spells_p2;
 mod tier7;
@@ -226,6 +227,7 @@ pub fn all_scripts() -> Vec<(&'static str, Script)> {
     v.extend(s37_pirates::scripts());
     v.extend(s37_quilboar::scripts());
     v.extend(s37_undead::scripts());
+    v.extend(s37_neutral::scripts());
     v.extend(tw_spells::scripts());
     v
 }
@@ -423,6 +425,11 @@ pub fn hand_start_of_turn(c: &mut Ctx, side: Side) {
             Item::Spell { card, data } if *card == lb => {
                 *data -= 1;
                 *data <= 0
+            }
+            // Timewarped Piggy Bank (37.2): improves each turn in hand.
+            Item::Spell { card, data } if *card == crate::cardid!("BG37_Giant_880") => {
+                *data += 1;
+                false
             }
             _ => false,
         };

@@ -10,14 +10,20 @@
    "BG_OldGod"
   ],
   "rescripted": [
+   "BG22_402",
+   "BG22_402_G",
    "BG24_003",
    "BG24_003_G",
+   "BG25_016",
+   "BG25_016_G",
    "BG25_032",
    "BG25_032_G",
    "BG26_523",
    "BG26_523_G",
    "BG27_556",
    "BG27_556_G",
+   "BG28_603",
+   "BG28_814",
    "BG30_103",
    "BG30_103_G",
    "BG30_124",
@@ -30,6 +36,9 @@
    "BG31_301_G",
    "BG32_235",
    "BG32_235_G",
+   "BG32_237",
+   "BG32_237_G",
+   "BG33_817",
    "BG33_826",
    "BG33_826_G",
    "BG33_884",
@@ -48,6 +57,8 @@
    "BG34_Giant_082_G",
    "BG34_Giant_202",
    "BG34_Giant_202_G",
+   "BG34_Giant_205",
+   "BG34_Giant_205_G",
    "BG34_Giant_209",
    "BG34_Giant_209_G",
    "BG34_Giant_300",
@@ -58,6 +69,8 @@
    "BG34_Giant_581_G",
    "BG34_Giant_583",
    "BG34_Giant_583_G",
+   "BG34_Giant_604",
+   "BG34_Giant_604_G",
    "BG34_Giant_680",
    "BG34_Giant_680_G",
    "BG34_PreMadeChamp_013",
@@ -121,13 +134,11 @@
   },
   "BG22_402": {
    "text": "Venomous. Start of Combat: For each of your minion types, gain +5/+5 and a random Bonus Keyword.",
-   "text_zh": "烈毒。战斗开始时：你每有一个随从类型，获得+5/+5和一个随机额外关键词。",
-   "reworked": true
+   "text_zh": "烈毒。战斗开始时：你每有一个随从类型，获得+5/+5和一个随机额外关键词。"
   },
   "BG22_402_G": {
    "text": "Venomous. Start of Combat: For each of your minion types, gain +5/+5 and a random Bonus Keyword, twice.",
-   "text_zh": "烈毒。战斗开始时：你每有一个随从类型，获得+5/+5和一个随机额外关键词，触发两次。",
-   "reworked": true
+   "text_zh": "烈毒。战斗开始时：你每有一个随从类型，获得+5/+5和一个随机额外关键词，触发两次。"
   },
   "BG22_HERO_000p_Alt": {
    "keywords_remove": [
@@ -181,13 +192,11 @@
   },
   "BG25_016": {
    "text": "Divine Shield, Windfury Rally: Remove all Bonus Keywords from the target.",
-   "text_zh": "圣盾。风怒。进击：移除目标的所有额外关键词。",
-   "reworked": true
+   "text_zh": "圣盾。风怒。进击：移除目标的所有额外关键词。"
   },
   "BG25_016_G": {
    "text": "Divine Shield, Windfury Rally: Remove all Bonus Keywords from the target.",
-   "text_zh": "圣盾。风怒。进击：移除目标的所有额外关键词。",
-   "reworked": true
+   "text_zh": "圣盾。风怒。进击：移除目标的所有额外关键词。"
   },
   "BG25_032": {
    "hp": 2,
@@ -252,8 +261,7 @@
   },
   "BG28_603": {
    "text": "Once you have space in combat, summon two 2/2 Beetles and give them Taunt. (2 left!)",
-   "text_zh": "一旦你在战斗中有空位，召唤两只2/2的甲虫并使其获得嘲讽。（还剩2只！）",
-   "reworked": true
+   "text_zh": "一旦你在战斗中有空位，召唤两只2/2的甲虫并使其获得嘲讽。（还剩2只！）"
   },
   "BG28_633": {
    "text": "After you cast 4 spells, consume a minion in the Tavern to gain its stats. (4 left!)",
@@ -266,8 +274,7 @@
   "BG28_814": {
    "cost": 2,
    "text": "Give a friendly minion \"At the end of your turn, gain +3/+3.\"",
-   "text_zh": "使一个友方随从获得“在你的回合结束时，获得+3/+3。”",
-   "reworked": true
+   "text_zh": "使一个友方随从获得“在你的回合结束时，获得+3/+3。”"
   },
   "BG30_103": {
    "text": "Mission: Once this minion survives combat, get a Triple Reward.@Mission: Once this minion survives combat, get a Triple Reward. (Done!)",
@@ -403,16 +410,14 @@
    "atk": 4,
    "hp": 5,
    "text": "Choose One - Your Tavern spells give an extra +2 Attack this game; or +2 Health.",
-   "text_zh": "抉择：在本局对战中，你的酒馆法术使随从额外获得+2攻击力；或者+2生命值。",
-   "reworked": true
+   "text_zh": "抉择：在本局对战中，你的酒馆法术使随从额外获得+2攻击力；或者+2生命值。"
   },
   "BG32_237_G": {
    "tier": 3,
    "atk": 8,
    "hp": 10,
    "text": "Choose One - Your Tavern spells give an extra +4 Attack this game; or +4 Health.",
-   "text_zh": "抉择：在本局对战中，你的酒馆法术使随从额外获得+4攻击力；或者+4生命值。",
-   "reworked": true
+   "text_zh": "抉择：在本局对战中，你的酒馆法术使随从额外获得+4攻击力；或者+4生命值。"
   },
   "BG32_237_Gt": {
    "text": "Your Tavern spells give an extra +4 Attack this game.",
@@ -502,8 +507,7 @@
    "hp": 2
   },
   "BG33_817": {
-   "tier": 4,
-   "reworked": true
+   "tier": 4
   },
   "BG33_826": {
    "tier": 6,
@@ -639,8 +643,7 @@
     "TRIGGER_VISUAL"
    ],
    "text": "At end of turn, give a friendly minion of each type +3/+3. (Improved by each Tavern spell you've cast this turn!)",
-   "text_zh": "在回合结束时，使每个类型的各一个友方随从获得+3/+3。（在本回合中，你每施放过一个酒馆法术都会提升！）",
-   "reworked": true
+   "text_zh": "在回合结束时，使每个类型的各一个友方随从获得+3/+3。（在本回合中，你每施放过一个酒馆法术都会提升！）"
   },
   "BG34_Giant_205_G": {
    "atk": 26,
@@ -655,8 +658,7 @@
     "TRIGGER_VISUAL"
    ],
    "text": "At end of turn, give a friendly minion of each type +6/+6. (Improved by each Tavern spell you've cast this turn!)",
-   "text_zh": "在回合结束时，使每个类型的各一个友方随从获得+6/+6。（在本回合中，你每施放过一个酒馆法术都会提升！）",
-   "reworked": true
+   "text_zh": "在回合结束时，使每个类型的各一个友方随从获得+6/+6。（在本回合中，你每施放过一个酒馆法术都会提升！）"
   },
   "BG34_Giant_209": {
    "cost": 2,
@@ -740,16 +742,14 @@
     "END_OF_TURN_TRIGGER"
    ],
    "text": "Activate (1): Increase your maximum Gold by 1.",
-   "text_zh": "发动（1）：你的铸币上限提高1枚。",
-   "reworked": true
+   "text_zh": "发动（1）：你的铸币上限提高1枚。"
   },
   "BG34_Giant_604_G": {
    "keywords_remove": [
     "END_OF_TURN_TRIGGER"
    ],
    "text": "Activate (1): Increase your maximum Gold by 2.",
-   "text_zh": "发动（1）：你的铸币上限提高2枚。",
-   "reworked": true
+   "text_zh": "发动（1）：你的铸币上限提高2枚。"
   },
   "BG34_Giant_608": {
    "cost": 1

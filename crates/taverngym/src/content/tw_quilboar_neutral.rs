@@ -280,19 +280,18 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Nalaa: whenever you cast a spell, give a friendly minion of each type
-        // +4/+3 (+8/+6). Any spell cast from hand counts (Blood Gems too).
+        // Timewarped Nalaa (37.2): at the end of your turn, give a friendly minion of each type
+        // +3/+3 (+6/+6), improved by the base for each Tavern spell cast this turn.
         (
             "BG34_Giant_205",
             Script {
-                on_event: Some(|c, me, e| {
-                    if matches!(e, Event::SpellCast { side, .. } if *side == me.side) {
-                        for (t, _) in one_minion_per_type(c, me.side, |_| true) {
-                            c.buff(t, 4 * me.g(), 3 * me.g());
-                        }
+                end_of_turn: Some(|c, me| {
+                    let n = c.player_ref(me.side).map_or(0, |p| p.stats.tavern_spells_cast_turn);
+                    let k = 3 * me.g() * (1 + n);
+                    for (t, _) in one_minion_per_type(c, me.side, |_| true) {
+                        c.buff(t, k, k);
                     }
                 }),
-                listens: ev::SPELL_CAST,
                 ..E
             },
         ),
@@ -391,15 +390,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Tipper: end of turn with unspent Gold: +1 (+2) maximum Gold.
+        // Timewarped Tipper (37.2): Activate (1): increase your maximum Gold by 1 (2).
         (
             "BG34_Giant_604",
             Script {
-                end_of_turn: Some(|c, me| {
-                    if c.player_ref(me.side).is_some_and(|p| p.gold > 0) {
-                        c.add_max_gold(me.side, me.g());
-                    }
-                }),
+                activate: Some((1, TargetSpec::None, |c, me, _| c.add_max_gold(me.side, me.g()))),
                 ..E
             },
         ),
