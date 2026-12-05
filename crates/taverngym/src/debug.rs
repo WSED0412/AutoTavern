@@ -1764,13 +1764,13 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
                     c.simulate_combat(a, target, ghost)
                 };
                 wins[out.winner as usize] += 1;
+                // Beating a ghost deals no hero damage.
+                let d = if ghost_b && out.winner == 0 {
+                    0
+                } else {
+                    cap.map_or(out.damage, |c| out.damage.min(c))
+                };
                 if out.winner < 2 {
-                    // Beating a ghost deals no hero damage.
-                    let d = if ghost_b && out.winner == 0 {
-                        0
-                    } else {
-                        cap.map_or(out.damage, |c| out.damage.min(c))
-                    };
                     dmg[out.winner as usize] += d as i64;
                 }
                 if details {
@@ -1806,7 +1806,8 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
                         a,
                         b: Some(b),
                         winner: out.winner,
-                        damage: out.damage,
+                        // As dealt: capped, and none for beating a ghost.
+                        damage: d,
                         truncated: out.truncated,
                         frames: std::mem::take(&mut c.last_frames),
                     };
