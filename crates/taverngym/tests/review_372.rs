@@ -269,3 +269,38 @@ fn bloodfin_scholar_respects_the_spells_target_rule() {
     g.apply(0, Action::EndTurn).unwrap();
     assert!(g.players[0].board[0].gained_dr.is_empty());
 }
+
+#[test]
+fn owe_minion_puts_a_loaded_minion_into_the_next_combat() {
+    // bg_advisor reads the minion Tavish's Lock and Load took (the power's
+    // TAG_SCRIPT_DATA_ENT_1) and owes it with this command: it is summoned and fired at the
+    // enemy in the combat. With an empty warband it alone decides the fight.
+    use taverngym::debug::{DebugCmd, run_debug};
+    let lock_and_load = "BG22_HERO_000p_Alt";
+    let mut g = game(14);
+    g.players[0].powers.clear();
+    g.players[0].set_hero_power(0, cid(lock_and_load));
+    set_board(&mut g, 0, &[]);
+    set_board(&mut g, 1, &["BG25_001"]); // Risen Rider 2/1, Taunt, Reborn
+    let owe = |g: &mut Game, power: &str| {
+        run_debug(
+            g,
+            DebugCmd::OweMinion {
+                p: 0,
+                power: power.into(),
+                card: "BG37_400".into(),
+                golden: false,
+                atk: Some(9),
+                hp: Some(9),
+            },
+        )
+    };
+    assert!(
+        owe(&mut g, "TB_BaconShop_HP_035").is_err(),
+        "not this player's power"
+    );
+    owe(&mut g, lock_and_load).unwrap();
+    let m = &g.players[0].owed[0].1;
+    assert_eq!((m.atk, m.hp), (9, 9));
+    assert_eq!(fight(&mut g).winner, 0);
+}

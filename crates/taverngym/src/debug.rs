@@ -987,6 +987,17 @@ pub enum DebugCmd {
         atk: Option<i32>,
         hp: Option<i32>,
     },
+    /// Owe player p a minion for the next combat "when you have space", fired at a random enemy
+    /// minion when summoned: the one Tavish's Lock and Load (`power`) took from the Tavern.
+    OweMinion {
+        p: PlayerId,
+        power: String,
+        card: String,
+        #[serde(default)]
+        golden: bool,
+        atk: Option<i32>,
+        hp: Option<i32>,
+    },
     /// Add a spell to hand or shop.
     AddSpell {
         p: PlayerId,
@@ -1218,6 +1229,33 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
                     .push(crate::state::ShopSlot::new(m.eid, Item::Minion(m))),
                 _ => return Err("zone must be board/hand/shop".into()),
             }
+        }
+        DebugCmd::OweMinion {
+            p,
+            power,
+            card: id,
+            golden,
+            atk,
+            hp,
+        } => {
+            check(p)?;
+            let source = card(&power)?;
+            if !g.players[p].has_power_id(source) {
+                return Err(format!("player {p} does not have the Hero Power {power}"));
+            }
+            let mut c = card(&id)?;
+            if db().get(c).kind != CardKind::Minion {
+                return Err(format!("{id} is not a minion"));
+            }
+            if golden {
+                c = db().golden_of(c);
+            }
+            let mut m = g.with_recruit(p, |ctx| ctx.new_minion(0, c));
+            if atk.is_some() || hp.is_some() {
+                m.set_stats(atk.unwrap_or(m.atk), hp.unwrap_or(m.hp));
+            }
+            m.pool_copies = 0;
+            g.players[p].owed.push((source, m, true));
         }
         DebugCmd::AddSpell {
             p,
