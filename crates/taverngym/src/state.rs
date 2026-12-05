@@ -438,6 +438,10 @@ pub struct HandCard {
     /// from the start like any locked card; `locked` stays 1 while it is held.
     #[serde(default)]
     pub held: bool,
+    /// Squirky: this Tavern spell gives an extra +n/+n (each stat gain it gives through
+    /// `Ctx::spell_buff`).
+    #[serde(default)]
+    pub extra: i32,
     /// What lets a held card go belongs to the card, not to the Hero Power that gave it, so it also
     /// unlocks after that power is replaced: the Gold the player still has to spend before it
     /// unlocks (Thorim: 60 at the pick), or 0 for a card that unlocks when the Tavern reaches its

@@ -1044,7 +1044,9 @@ impl Ctx<'_> {
             self.cast_from_hand,
             self.cast_card,
             self.cast_hid,
+            self.cast_extra,
         );
+        self.cast_extra = h.extra;
         self.cast_src = h.src;
         self.cast_hid = hid;
         self.cast_from_hand = true;
@@ -1058,6 +1060,7 @@ impl Ctx<'_> {
             self.cast_from_hand,
             self.cast_card,
             self.cast_hid,
+            self.cast_extra,
         ) = prev;
     }
 

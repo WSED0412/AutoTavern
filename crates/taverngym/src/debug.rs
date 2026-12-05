@@ -998,6 +998,12 @@ pub enum DebugCmd {
         atk: Option<i32>,
         hp: Option<i32>,
     },
+    /// Arm player p's Hero Power `power` for the next combat, as if used this turn: the powers
+    /// that only mark themselves when used and act at the Start of Combat (Y'Shaarj).
+    ArmPower {
+        p: PlayerId,
+        power: String,
+    },
     /// Add a spell to hand or shop.
     AddSpell {
         p: PlayerId,
@@ -1018,6 +1024,7 @@ pub enum DebugCmd {
         index: usize,
         atk: Option<i32>,
         hp: Option<i32>,
+        /// Replaces the keywords, except the card's own Cleave (no log tag shows it).
         keywords: Option<Vec<String>>,
         golden: Option<bool>,
         attach: Option<String>,
@@ -1230,6 +1237,17 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
                 _ => return Err("zone must be board/hand/shop".into()),
             }
         }
+        DebugCmd::ArmPower { p, power } => {
+            check(p)?;
+            let source = card(&power)?;
+            if !crate::content::ARMED_POWERS.contains(&db().get(source).id.as_str()) {
+                return Err(format!("{power} is not a Hero Power that arms for combat"));
+            }
+            let Some(h) = g.players[p].powers.iter_mut().find(|h| h.card == source) else {
+                return Err(format!("player {p} does not have the Hero Power {power}"));
+            };
+            h.counter = 1;
+        }
         DebugCmd::OweMinion {
             p,
             power,
@@ -1356,6 +1374,11 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
                 let mut k = Kw::NONE;
                 for s in &ks {
                     k.set(Kw::from_name(s));
+                }
+                // A card's own Cleave ("also damages the minions next to whomever this attacks")
+                // is no tag in Power.log, so a keyword list read from a log never names it.
+                if let Some(sc) = script(m.card) {
+                    k.set(Kw(sc.innate.0 & Kw::CLEAVE.0));
                 }
                 m.kw = k;
                 m.shield_hits = if k.has(Kw::DIVINE_SHIELD) {

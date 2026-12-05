@@ -1,5 +1,4 @@
-//! Battlegrounds 37.2 Murlocs (Tavern and Timewarp). Not scripted: Squirky (an extra on one
-//! hand spell) and Timewarped Holmes (a guess).
+//! Battlegrounds 37.2 Murlocs (Tavern and Timewarp). Not scripted: Timewarped Holmes (a guess).
 
 use super::*;
 
@@ -16,6 +15,41 @@ fn add_spell_extra(c: &mut Ctx, side: Side, a: i32, h: i32) {
 
 pub fn scripts() -> Vec<(&'static str, Script)> {
     vec![
+        // Squirky: Activate (0): choose a Tavern spell in your hand that gives stats. It gives
+        // an extra +3/+3 (+6/+6). Checked on a 37.2 log: the Seafood Stew's number went 2 to 5,
+        // and a second Squirky added to the same spell.
+        (
+            "BG37_862",
+            Script {
+                activate: Some((0, TargetSpec::HandStatSpell, |c, me, hid| {
+                    let n = 3 * me.g();
+                    if let Some(p) = c.player(me.side)
+                        && let Some(h) = p.hand.iter_mut().find(|h| h.hid == hid)
+                    {
+                        h.extra = h.extra.saturating_add(n);
+                    }
+                })),
+                ..E
+            },
+        ),
+        // Deepwater Clan: give a minion +2/+2. Give your Murlocs +2/+2.
+        (
+            DEEPWATER_CLAN,
+            Script {
+                spell: Some(|c, me, t| {
+                    spell_buff(c, me, t, 2, 2);
+                    for m in c.friendly_where(me.side, |m| m.is(Races::MURLOC)) {
+                        spell_buff(c, me, m, 2, 2);
+                    }
+                }),
+                spell_target: TargetSpec::FriendlyOrTavern,
+                shown: Some(|c, sh| {
+                    let s = shown_spell_stats(c, sh, 2, 2);
+                    [s.clone(), s].concat()
+                }),
+                ..E
+            },
+        ),
         // Greymist Infiltrator: Mission: once this takes 20 damage, get 1 (2) Big Brann
         // Play(s).
         (

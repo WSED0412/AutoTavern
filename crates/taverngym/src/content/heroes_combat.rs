@@ -271,7 +271,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Y'Shaarj: Start of Combat: summon and get a minion of your Tier (armed by the power).
+        // Y'Shaarj: Start of Combat: summon and get a minion of your Tier (armed by the power;
+        // listed in `ARMED_POWERS`).
         (
             "TB_BaconShop_HP_103",
             Script {

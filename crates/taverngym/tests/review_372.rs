@@ -304,3 +304,126 @@ fn owe_minion_puts_a_loaded_minion_into_the_next_combat() {
     assert_eq!((m.atk, m.hp), (9, 9));
     assert_eq!(fight(&mut g).winner, 0);
 }
+
+#[test]
+fn gaining_two_keywords_at_once_counts_as_two_gains() {
+    // Checked on a 37.2 log: Al'Akir gave a minion Divine Shield and Windfury at once and
+    // Driftaway Djinni triggered twice (9/15 to 15/23).
+    let mut g = game(15);
+    set_board(&mut g, 0, &["BG37_887", "BG25_001"]);
+    let before = stats(&g, 0)[0];
+    let t = eid_of(&g, 0, 1);
+    let both = Kw(Kw::DIVINE_SHIELD.0 | Kw::WINDFURY.0);
+    g.with_recruit(0, |c| c.give_kw(t, both));
+    assert_eq!(stats(&g, 0)[0], (before.0 + 6, before.1 + 8));
+}
+
+#[test]
+fn arm_power_makes_yshaarj_act_in_the_next_combat() {
+    // bg_advisor arms Y'Shaarj when the log shows the power used this turn
+    // (BACON_HERO_POWER_ACTIVATED): its Start of Combat summons a minion.
+    use taverngym::debug::{DebugCmd, run_debug};
+    let yshaarj = "TB_BaconShop_HP_103";
+    let setup = |seed| {
+        let mut g = game(seed);
+        g.players[0].powers.clear();
+        g.players[0].set_hero_power(0, cid(yshaarj));
+        set_board(&mut g, 0, &[]);
+        set_board(&mut g, 1, &[]);
+        g
+    };
+    let arm = |g: &mut Game, power: &str| {
+        run_debug(
+            g,
+            DebugCmd::ArmPower {
+                p: 0,
+                power: power.into(),
+            },
+        )
+    };
+    let mut g = setup(16);
+    assert!(
+        arm(&mut g, "BG22_HERO_000p_Alt").is_err(),
+        "not a power that arms"
+    );
+    assert!(arm(&mut g, yshaarj).is_ok());
+    assert_eq!(g.players[0].powers[0].counter, 1);
+    assert_eq!(fight(&mut g).winner, 0);
+    let mut g = setup(16);
+    assert_ne!(fight(&mut g).winner, 0, "unarmed: nothing fights");
+}
+
+#[test]
+fn keywords_from_a_log_keep_the_cards_own_cleave() {
+    // Power.log has no Cleave tag: a scene that sets Blade Collector's keywords from a log
+    // must not take away its "also damages the minions next to whomever this attacks".
+    use taverngym::debug::{DebugCmd, run_debug};
+    let mut g = game(17);
+    set_board(&mut g, 0, &["BG26_817_G"]);
+    run_debug(
+        &mut g,
+        DebugCmd::EditMinion {
+            p: 0,
+            zone: "board".into(),
+            index: 0,
+            atk: None,
+            hp: None,
+            keywords: Some(vec!["TAUNT".into()]),
+            golden: None,
+            attach: None,
+            counter: None,
+        },
+    )
+    .unwrap();
+    let kw = g.players[0].board[0].kw;
+    assert!(kw.has(Kw::CLEAVE) && kw.has(Kw::TAUNT));
+}
+
+#[test]
+fn squirky_gives_one_hand_spell_an_extra_three() {
+    // "Activate (0): Choose a Tavern spell in your hand that gives stats. It gives an extra
+    // +3/+3." Checked on a 37.2 log: the Seafood Stew's number went 2 to 5.
+    let mut g = game(18);
+    set_board(&mut g, 0, &["BG37_862", "BG25_001"]);
+    g.players[0].hand.clear();
+    give(&mut g, 0, "BG37_900"); // Unholy Ritual: no "+N" in its text
+    let banana = give(&mut g, 0, BANANA);
+    g.apply(0, Action::Activate(0)).unwrap();
+    let Some(Pending::Target { options, .. }) = g.players[0].pending.last() else {
+        panic!("expected a target choice")
+    };
+    assert_eq!(options, &vec![banana], "only the spell that gives stats");
+    g.apply(0, Action::Choose(0)).unwrap();
+    let before = stats(&g, 0)[1];
+    cast_on(&mut g, 0, 1);
+    assert_eq!(stats(&g, 0)[1], (before.0 + 5, before.1 + 5));
+}
+
+#[test]
+fn deepwater_clan_buffs_the_target_and_every_murloc() {
+    // "Give a minion +2/+2. Give your Murlocs +2/+2." A Murloc target gets both.
+    let mut g = game(19);
+    set_board(&mut g, 0, &["BG37_862", "BG25_001"]);
+    let before = stats(&g, 0);
+    give(&mut g, 0, "BG35_149");
+    cast_on(&mut g, 0, 0);
+    let after = stats(&g, 0);
+    assert_eq!(after[0], (before[0].0 + 4, before[0].1 + 4));
+    assert_eq!(after[1], before[1], "not a Murloc");
+}
+
+#[test]
+fn timewarped_vaelastrasz_rally_gets_a_dragon() {
+    // "Rally: Get a random Dragon." (golden: 2). A Rally fires when it attacks.
+    let mut g = game(20);
+    set_board(&mut g, 0, &["BG34_Giant_585_G"]);
+    set_board(&mut g, 1, &["BG25_001"]);
+    g.players[0].hand.clear();
+    fight(&mut g);
+    let dragons = g.players[0]
+        .hand
+        .iter()
+        .filter(|h| db().get(h.item.card()).races.intersects(Races::DRAGON))
+        .count();
+    assert!(dragons >= 2, "got {dragons}");
+}

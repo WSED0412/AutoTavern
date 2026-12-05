@@ -172,6 +172,25 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
+        // Timewarped Vaelastrasz: Rally: get 1 (2) random Dragon(s) (of your Tier or lower, as
+        // the Buddy Vaelastrasz). Seen in a 37.2 game though the asset list leaves it out of the
+        // Timewarp pool.
+        (
+            "BG34_Giant_585",
+            Script {
+                rally: Some(|c, me, _| {
+                    let tier = c.tier(me.side);
+                    for _ in 0..me.g() {
+                        if let Some(m) =
+                            c.random_minion(|d| d.races.intersects(Races::DRAGON) && d.tier <= tier)
+                        {
+                            c.give_card(me.side, m);
+                        }
+                    }
+                }),
+                ..E
+            },
+        ),
         // Timewarped Sailor: Divine Shield. The Tavern offers 1 (2) extra Pirate(s) whenever it
         // is Refreshed (up to your Tier, as Shining Sailor).
         (

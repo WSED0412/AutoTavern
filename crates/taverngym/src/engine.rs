@@ -514,6 +514,8 @@ pub struct Ctx<'g> {
     pub cast_from_hand: bool,
     /// Physical hand card behind this cast, shared by its extra casts.
     pub cast_hid: EntityId,
+    /// Squirky's extra +n/+n on the hand card being cast (`HandCard::extra`).
+    pub cast_extra: i32,
     /// Includes the final Timewarp purchase, after its menu has already closed.
     pub timewarp_purchase: [bool; 2],
     physical_spell_uses: Vec<(EntityId, EntityId, bool)>,
@@ -626,6 +628,7 @@ impl<'g> Ctx<'g> {
             cast_card: None,
             cast_from_hand: false,
             cast_hid: 0,
+            cast_extra: 0,
             timewarp_purchase: [false; 2],
             dr_gained: false,
             physical_spell_uses: Vec::new(),
@@ -1628,17 +1631,20 @@ impl<'g> Ctx<'g> {
         self.note_new_keywords(eid, before);
     }
 
-    /// Emit `KeywordGained` if board minion `eid` now has Bonus Keywords it lacked `before`.
+    /// Emit one `KeywordGained` per Bonus Keyword board minion `eid` now has but lacked `before`.
     fn note_new_keywords(&mut self, eid: EntityId, before: Option<Kw>) {
         let Some(before) = before else { return };
         let Some((side, i)) = self.locate(eid) else {
             return;
         };
         let after = self.boards[side][i].kw;
-        let bonus = Kw::BONUS.iter().fold(0, |acc, k| acc | k.0);
-        let new = Kw(after.0 & !before.0 & bonus);
-        if new.0 != 0 {
-            self.emit(Event::KeywordGained { side, eid, kw: new });
+        // One event per new keyword: the game triggers "whenever a minion gains a Bonus
+        // Keyword" once for each keyword (Al'Akir giving Shield and Windfury triggers
+        // Driftaway Djinni twice).
+        for k in Kw::BONUS {
+            if after.0 & k.0 != 0 && before.0 & k.0 == 0 {
+                self.emit(Event::KeywordGained { side, eid, kw: k });
+            }
         }
     }
 
@@ -3239,6 +3245,7 @@ impl<'g> Ctx<'g> {
             combined: false,
             held: false,
             held_gold: 0,
+            extra: 0,
         });
         self.emit(Event::CardAdded { side, hid });
         if !self.combat {
@@ -3748,11 +3755,16 @@ impl<'g> Ctx<'g> {
     // ------------------------------------------------------------------ spells
 
     pub fn spell_buff(&mut self, me: Me, target: EntityId, atk: i32, hp: i32) {
-        let (ea, eh) = if crate::content::is_tavern_spell_instance(me.card, me.data) {
+        let (mut ea, mut eh) = if crate::content::is_tavern_spell_instance(me.card, me.data) {
             self.spell_extra(me.side)
         } else {
             (0, 0)
         };
+        // Squirky's extra belongs to the hand card being cast, not to spells it casts in turn.
+        if self.cast_extra != 0 && self.cast_card == Some(me.card) {
+            ea = ea.saturating_add(self.cast_extra);
+            eh = eh.saturating_add(self.cast_extra);
+        }
         self.buff(target, atk.saturating_add(ea), hp.saturating_add(eh));
     }
 
@@ -4388,6 +4400,16 @@ impl<'g> Ctx<'g> {
                     p.hand
                         .iter()
                         .filter(|h| crate::recruit::discardable(h))
+                        .map(|h| h.hid)
+                        .collect()
+                })
+                .unwrap_or_default(),
+            TargetSpec::HandStatSpell => self
+                .player_ref(side)
+                .map(|p| {
+                    p.hand
+                        .iter()
+                        .filter(|h| crate::content::stat_spell_in_hand(h))
                         .map(|h| h.hid)
                         .collect()
                 })

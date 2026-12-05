@@ -66,6 +66,9 @@ pub use quests::{
 pub(crate) use trinkets_3702::prepare_options as prepare_trinket_options;
 pub use trinkets_p1::trinket_on_create;
 pub use trinkets_p2::aurum_gold_check;
+/// Hero Powers whose use only arms them (`counter = 1`) for the next Start of Combat, so a scene
+/// can arm one the log shows used (`debug::DebugCmd::ArmPower`).
+pub const ARMED_POWERS: &[&str] = &["TB_BaconShop_HP_103"];
 pub use trinkets_p3::{player_refresh, price_rule_used, sargeras_ready, tapestry_armed};
 pub(crate) use trinkets_p6::initialize_instance;
 pub use trinkets_p6::{
@@ -132,6 +135,19 @@ pub fn is_tavern_spell(card: CardId) -> bool {
     def.kind == crate::cards::CardKind::TavernSpell
         && def.tier > 0
         && !def.id.starts_with("BG31_HERO_801pt")
+}
+
+/// Squirky's choice: a Tavern spell in hand that gives stats ("+2/+2", "+3 Health"...: a "+"
+/// followed by a number in its text).
+pub fn stat_spell_in_hand(h: &crate::state::HandCard) -> bool {
+    let crate::state::Item::Spell { card, data } = h.item else {
+        return false;
+    };
+    if !is_tavern_spell_instance(card, data) {
+        return false;
+    }
+    let t = db().get(db().normal_of(card)).text.as_bytes();
+    t.windows(2).any(|w| w[0] == b'+' && w[1].is_ascii_digit())
 }
 
 /// Bloodbinder's special Blood Gems explicitly also count as Tavern spells.
