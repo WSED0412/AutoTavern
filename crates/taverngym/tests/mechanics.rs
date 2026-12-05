@@ -5978,6 +5978,40 @@ fn pyramad_needs_a_tavern_minion() {
 }
 
 #[test]
+fn timewarped_wisdomball_helps_this_turn_only() {
+    // As Wondrous Wisdomball: the first Refresh after casting it is helpful, later ones half
+    // the time; next turn it is over.
+    let count = |g: &Game| {
+        g.log
+            .iter()
+            .filter(|l| l.contains("helpful Refresh"))
+            .count()
+    };
+    let mut helped_later = 0;
+    for seed in 0..20 {
+        let mut g = game(900 + seed);
+        g.cfg.record_log = true;
+        g.players[0].gold = 40;
+        g.apply(0, Action::Refresh).unwrap();
+        assert_eq!(count(&g), 0, "no helpful Refresh before the cast");
+        g.with_recruit(0, |c| c.cast_spell(0, cid("BG37_Giant_887"), 0, 0, 0));
+        g.apply(0, Action::Refresh).unwrap();
+        assert_eq!(count(&g), 1, "the first Refresh after the cast is helpful");
+        for _ in 0..4 {
+            g.apply(0, Action::Refresh).unwrap();
+        }
+        helped_later += count(&g) - 1;
+        g.start_turn();
+        g.players[0].gold = 10;
+        let before = count(&g);
+        g.apply(0, Action::Refresh).unwrap();
+        assert_eq!(count(&g), before, "over next turn");
+    }
+    // 80 later Refreshes at 50%.
+    assert!((20..=60).contains(&helped_later), "{helped_later}");
+}
+
+#[test]
 fn helpful_refresh_sources_and_outcomes() {
     use taverngym::content::helpful;
     // Knockoff Wisdomball: the next 2 Refreshes are helpful.

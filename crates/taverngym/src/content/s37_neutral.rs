@@ -1,6 +1,5 @@
 //! Battlegrounds 37.2 neutral and all-type minions, Tavern spells and Timewarp spells.
-//! Not scripted: Timewarped Holmes (a guess), Timewarped Wisdomball ("occasionally helpful"
-//! Refreshes).
+//! Not scripted: Timewarped Holmes (a guess).
 
 use super::*;
 use crate::cards::CardDef;
@@ -559,6 +558,19 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG37_Giant_910t2",
             spell(|c, me, _| c.gain_gold(me.side, 3), TargetSpec::None),
+        ),
+        // Timewarped Wisdomball: this turn, your Refreshes are occasionally helpful
+        // (`content::helpful`).
+        (
+            super::helpful::TIMEWARPED,
+            spell(
+                |c, me, _| {
+                    if c.turn_data(me.side, me.card) == 0 {
+                        c.add_turn_data(me.side, me.card, 1);
+                    }
+                },
+                TargetSpec::None,
+            ),
         ),
         // Timewarped Piggy Bank: gain 2 Gold, +2 for each turn it was held (`data`, counted
         // by `hand_start_of_turn`).
