@@ -500,6 +500,7 @@ fn implemented_uncached(c: CardId) -> bool {
         .replace("Reborn", "")
         .replace("Windfury", "")
         .replace("Venomous", "")
+        .replace("Resilient", "")
         .replace("Stealth", "")
         .replace("Magnetic", "")
         .replace([',', '.', ' '], "");

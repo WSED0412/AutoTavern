@@ -70,9 +70,9 @@ fn changed_stats_follow_the_client_data() {
 
 #[test]
 fn unscripted_new_cards_are_not_implemented() {
-    // Squirky has an effect, not just keywords, and is not scripted: it must not count as
-    // implemented.
-    assert!(!implemented(cid("BG37_862")));
+    // Timewarped Holmes has an effect, not just keywords, and is not scripted: it must not
+    // count as implemented.
+    assert!(!implemented(cid("BG37_Giant_910")));
     assert!(implemented(cid("BG28_300")));
 }
 

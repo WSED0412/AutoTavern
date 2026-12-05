@@ -427,3 +427,11 @@ fn timewarped_vaelastrasz_rally_gets_a_dragon() {
         .count();
     assert!(dragons >= 2, "got {dragons}");
 }
+
+#[test]
+fn a_resilient_only_minion_counts_as_implemented() {
+    // Hardy Felhound's text is just "Resilient"; a 37.2 review skipped whole rounds as if
+    // the simulator lacked it.
+    assert!(taverngym::script::implemented(cid("BG37_005")));
+    assert!(taverngym::script::implemented(cid("BG37_005_G")));
+}
