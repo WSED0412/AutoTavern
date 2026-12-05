@@ -57,6 +57,15 @@ fn nightmare(c: &mut Ctx, me: Me, own: &str) {
     }
 }
 
+/// Whether `side` has a minion that reacts to an excess summon (`excess_summon`).
+pub fn watches_excess(c: &Ctx, side: Side) -> bool {
+    let (colossus, abom, crasher) = (cid(COLOSSUS), cid(ABOMINATION), cid(CRASHER));
+    c.boards[side].iter().filter(|x| x.alive()).any(|x| {
+        let n = db().normal_of(x.card);
+        n == colossus || n == abom || n == crasher
+    })
+}
+
 /// "Whenever you would summon an excess minion": called by `Ctx::summon` when `side`'s board
 /// is full (`m` = the minion that didn't fit).
 pub fn excess_summon(c: &mut Ctx, side: Side, m: &Minion) {

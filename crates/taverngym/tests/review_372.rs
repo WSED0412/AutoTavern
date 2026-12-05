@@ -468,3 +468,23 @@ fn edit_minion_can_give_gained_deathrattles() {
     edit(&mut g, vec![UNHOLY_RITUAL.into(), UNHOLY_RITUAL.into()]).unwrap();
     assert_eq!(g.players[0].board[0].gained_dr, vec![cid(UNHOLY_RITUAL); 2]);
 }
+
+#[test]
+fn each_minion_summoned_onto_a_full_board_feeds_catacomb_crasher() {
+    // "Whenever you would summon an excess minion, give your minions +2/+2 permanently." A 37.2
+    // log: a Deathrattle summoning two Skeletons onto a full board triggered it twice.
+    let mut g = game(22);
+    set_board(
+        &mut g,
+        0,
+        &[
+            "BG30_129", "BG25_001", "BG25_001", "BG25_001", "BG25_001", "BG25_001", "BG25_001",
+        ],
+    );
+    let before = stats(&g, 0);
+    g.with_recruit(0, |c| c.summon_card(0, 0, cid("BG_ICC_026t"), 2));
+    let after = stats(&g, 0);
+    for (b, a) in before.iter().zip(&after) {
+        assert_eq!((a.0, a.1), (b.0 + 4, b.1 + 4));
+    }
+}

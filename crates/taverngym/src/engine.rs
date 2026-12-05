@@ -976,7 +976,10 @@ impl<'g> Ctx<'g> {
         self.with_deferred_triples(|ctx| {
             let mut out = vec![];
             for i in 0..n {
-                if ctx.board_full(side) {
+                // On a full board each minion still "would be summoned": `summon` drops it and
+                // runs the 37.2 excess-summon triggers (Catacomb Crasher: +2/+2 each, checked on
+                // a 37.2 log). Without such a watcher there is nothing to do.
+                if ctx.board_full(side) && !crate::content::s37_undead::watches_excess(ctx, side) {
                     break;
                 }
                 let m = ctx.new_minion(side, card);
