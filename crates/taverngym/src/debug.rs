@@ -1127,6 +1127,11 @@ pub enum DebugCmd {
         p: PlayerId,
         card: String,
     },
+    /// The extra stats player p's Tavern spells give, as `Ctx::spell_extra` counts them: the
+    /// "this game" stat plus the board, Magnetized and trinket bonuses (no state change).
+    SpellExtra {
+        p: PlayerId,
+    },
     /// Simulate `n` combats a vs b on copies (no state change).
     CombatPreview {
         a: PlayerId,
@@ -1245,6 +1250,16 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
                     .push(crate::state::ShopSlot::new(m.eid, Item::Minion(m))),
                 _ => return Err("zone must be board/hand/shop".into()),
             }
+        }
+        DebugCmd::SpellExtra { p } => {
+            check(p)?;
+            let board = std::mem::take(&mut g.players[p].board);
+            let mut ctx = Ctx::new(g, [board, Vec::new()], [Some(p), None], false);
+            let (atk, hp) = ctx.spell_extra(0);
+            let board = std::mem::take(&mut ctx.boards[0]);
+            drop(ctx);
+            g.players[p].board = board;
+            return Ok(json!({ "atk": atk, "hp": hp }));
         }
         DebugCmd::ArmPower { p, power } => {
             check(p)?;
