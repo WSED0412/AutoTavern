@@ -372,6 +372,7 @@ fn keywords_from_a_log_keep_the_cards_own_cleave() {
             golden: None,
             attach: None,
             counter: None,
+            gained: vec![],
         },
     )
     .unwrap();
@@ -434,4 +435,36 @@ fn a_resilient_only_minion_counts_as_implemented() {
     // the simulator lacked it.
     assert!(taverngym::script::implemented(cid("BG37_005")));
     assert!(taverngym::script::implemented(cid("BG37_005_G")));
+}
+
+#[test]
+fn edit_minion_can_give_gained_deathrattles() {
+    // A 37.2 log: a Wintergrasp Ghoul carried 14 Unholy Ritual Deathrattles (BG37_900e); with a
+    // full board each one was an excess summon for Catacomb Crasher. A scene adds them this way.
+    use taverngym::debug::{DebugCmd, run_debug};
+    let mut g = game(21);
+    set_board(&mut g, 0, &["BG34_694"]);
+    let edit = |g: &mut Game, gained: Vec<String>| {
+        run_debug(
+            g,
+            DebugCmd::EditMinion {
+                p: 0,
+                zone: "board".into(),
+                index: 0,
+                atk: None,
+                hp: None,
+                keywords: None,
+                golden: None,
+                attach: None,
+                counter: None,
+                gained,
+            },
+        )
+    };
+    assert!(
+        edit(&mut g, vec!["BG25_001".into()]).is_err(),
+        "Risen Rider: no Deathrattle"
+    );
+    edit(&mut g, vec![UNHOLY_RITUAL.into(), UNHOLY_RITUAL.into()]).unwrap();
+    assert_eq!(g.players[0].board[0].gained_dr, vec![cid(UNHOLY_RITUAL); 2]);
 }

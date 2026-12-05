@@ -1031,6 +1031,9 @@ pub enum DebugCmd {
         /// The minion's own counter (improvements, Mission progress...).
         #[serde(default)]
         counter: Option<i32>,
+        /// Deathrattles it gained from these cards (Unholy Ritual), one entry each.
+        #[serde(default)]
+        gained: Vec<String>,
     },
     ClearZone {
         p: PlayerId,
@@ -1340,7 +1343,16 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
             golden,
             attach,
             counter,
+            gained,
         } => {
+            let mut gained_ids = Vec::new();
+            for id in &gained {
+                let c = card(id)?;
+                if !script(c).is_some_and(|s| s.deathrattle.is_some()) {
+                    return Err(format!("{id} has no scripted Deathrattle to gain"));
+                }
+                gained_ids.push(c);
+            }
             check(p)?;
             let attach = match attach {
                 Some(a) if !a.is_empty() => Some(card(&a)?),
@@ -1370,6 +1382,7 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
             if let Some(n) = counter {
                 m.counter = n;
             }
+            m.gained_dr.extend(gained_ids);
             if let Some(ks) = keywords {
                 let mut k = Kw::NONE;
                 for s in &ks {
