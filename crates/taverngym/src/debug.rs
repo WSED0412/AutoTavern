@@ -1071,6 +1071,12 @@ pub enum DebugCmd {
     ResetLimits {
         p: PlayerId,
     },
+    /// Mark `p`'s "this game" bonuses (Undead Attack, Automatons summoned...) as already in the
+    /// stats of its minions, as they are in numbers read from a game client
+    /// (`Game::adopt_bonuses`); without it the next re-sync adds every bonus a second time.
+    AdoptBonuses {
+        p: PlayerId,
+    },
     SetHero {
         p: PlayerId,
         hero: String,
@@ -1531,6 +1537,10 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
                 h.locked = 0;
                 h.held = false;
             }
+        }
+        DebugCmd::AdoptBonuses { p } => {
+            check(p)?;
+            g.adopt_bonuses(p);
         }
         DebugCmd::ResetLimits { p } => {
             check(p)?;
