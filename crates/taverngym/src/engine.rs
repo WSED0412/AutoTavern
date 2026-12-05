@@ -550,6 +550,10 @@ pub struct Ctx<'g> {
     /// theirs.
     pub defer_hits: bool,
     deferred: Vec<Event>,
+    /// Stat multiplications (minion, extra multiple, source card) that apply once every
+    /// listener of the event being dispatched has run (Tamuzo: a 37.2 log shows its tripling
+    /// after Stalwart Kodo's gain from the same summon, though Tamuzo is listed first).
+    pub(crate) multiply_after: Vec<(EntityId, i32, CardId)>,
     /// Cleave hits keep the attacker's Venomous for every target.
     pub keep_venom: bool,
     /// Triples wait during a summon effect batch, or until next turn after turn end.
@@ -649,6 +653,7 @@ impl<'g> Ctx<'g> {
             first: 0,
             defer_hits: false,
             deferred: Vec::new(),
+            multiply_after: Vec::new(),
             keep_venom: false,
             truncated: false,
             cstats: Default::default(),
@@ -4637,6 +4642,7 @@ impl<'g> Ctx<'g> {
         }
         self.guard(crate::guard::Site::Event, e.kind());
         self.depth += 1;
+        let mark = self.multiply_after.len();
         self.next_seq = self.next_seq.wrapping_add(1);
         let seq = self.next_seq;
         let outer_seq = self.emit_seq;
@@ -4694,6 +4700,17 @@ impl<'g> Ctx<'g> {
                     let prev_src = self.src.replace(me.card);
                     self.emit_seq = seq;
                     fx(self, me, &e);
+                    self.src = prev_src;
+                }
+            }
+        }
+        if self.multiply_after.len() > mark {
+            let pending: Vec<_> = self.multiply_after.drain(mark..).collect();
+            for (eid, extra, card) in pending {
+                if let Some((a, h)) = self.minion(eid).map(|m| (m.atk, m.hp)) {
+                    let prev_src = self.src.replace(card);
+                    self.emit_seq = seq;
+                    self.buff(eid, a.saturating_mul(extra), h.saturating_mul(extra));
                     self.src = prev_src;
                 }
             }
