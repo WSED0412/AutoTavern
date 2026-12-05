@@ -1732,6 +1732,16 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
             }
             // Every iteration clones the whole game: cap it (the server holds its lock).
             let n = n.clamp(1, 5000);
+            // The hero damage a fight deals is capped early in the game (5 / 10 / 15 while more
+            // than four players are alive); the averages are of the capped damage, as dealt.
+            let alive = match g.turn_alive {
+                0 => g.alive_count(),
+                k => k,
+            };
+            let cap = g.cfg.damage_cap(g.turn, alive);
+            // A state that names b as the ghost (a scene of a fight with an eliminated player's
+            // warband) is a ghost fight too.
+            let ghost_b = ghost_b || g.ghost_player == Some(b);
             let mut wins = [0u32; 3];
             let mut dmg = [0i64; 2];
             let mut sample = Value::Null;
@@ -1755,7 +1765,13 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
                 };
                 wins[out.winner as usize] += 1;
                 if out.winner < 2 {
-                    dmg[out.winner as usize] += out.damage as i64;
+                    // Beating a ghost deals no hero damage.
+                    let d = if ghost_b && out.winner == 0 {
+                        0
+                    } else {
+                        cap.map_or(out.damage, |c| out.damage.min(c))
+                    };
+                    dmg[out.winner as usize] += d as i64;
                 }
                 if details {
                     // Apply the actual native loss-damage path, including the cap,
