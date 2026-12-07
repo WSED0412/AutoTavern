@@ -240,6 +240,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
+        // Timewarped Soldier: whenever this gains stats, also give the stats (golden: double)
+        // to your Deity: `buddies_c::stat_gain`.
+        ("BG37_Giant_521", E),
         // Timewarped Willbreaker: Activate (1): get 3 (6) random Tavern spells; after you cast
         // 1 (2), discard the others.
         (

@@ -39,6 +39,7 @@ const PRIZES: [(&str, u8); 32] = [
     ("BGS_Treasures_110", 1),
 ];
 
+const TIMEWARPED_SOLDIER: &str = "BG37_Giant_521";
 const TITANIC_GUARDIAN: &str = "TB_BaconShop_HERO_39_Buddy";
 const SINESTRA: &str = "TB_BaconShop_HERO_52_Buddy";
 
@@ -99,6 +100,21 @@ fn stat_gain(c: &mut Ctx, eid: EntityId, atk: i32, hp: i32, temp: bool) {
         if n == sinestra && c.combat && atk > 0 {
             sinestras += if m.golden { 2 } else { 1 };
         }
+    }
+    // Timewarped Soldier: whenever it gains stats (any time, a temporary gain too), the Deity
+    // gets the same (golden: double).
+    if (atk > 0 || hp > 0)
+        && !tavern
+        && let Some(m) = c.find_any(eid)
+        && db().normal_of(m.card) == cid(TIMEWARPED_SOLDIER)
+    {
+        let k = if m.golden { 2 } else { 1 };
+        buff_deity(
+            c,
+            side,
+            atk.max(0).saturating_mul(k),
+            hp.max(0).saturating_mul(k),
+        );
     }
     // Makeshift Master: the chosen minion's recruit-phase gains also go to your Deity, once
     // for each spell that chose it (`makeshift_marks`).

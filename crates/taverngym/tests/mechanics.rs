@@ -13241,6 +13241,21 @@ fn trinket_makeshift_master_on_a_tavern_minion() {
 }
 
 #[test]
+fn timewarped_soldier_gives_its_gains_to_the_deity() {
+    // A Blood Gem on a Timewarped Soldier (+1/+1): the Deity gets +1/+1 too, golden +2/+2.
+    for (card, gain) in [("BG37_Giant_521", 1), ("BG37_Giant_521_G", 2)] {
+        let mut g = game(10118);
+        g.players[0].hand.clear();
+        deity_1_1(&mut g);
+        let m = minion(&mut g, 0, card);
+        g.players[0].board = vec![m];
+        give(&mut g, 0, "BG20_GEM");
+        cast_on(&mut g, 0, 0);
+        assert_eq!(deity_stats(&g), (1 + gain, 1 + gain), "{card}");
+    }
+}
+
+#[test]
 fn trinket_makeshift_master_and_a_this_game_bonus() {
     // Butchering on another Undead: "your Undead have +8 Attack this game" raises the marked
     // Risen Rider from 2/1 to 10/1, and the Deity gains it too.
