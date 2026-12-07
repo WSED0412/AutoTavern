@@ -224,8 +224,16 @@ fn run(ctx: &mut Ctx, initialize: bool) -> CombatOutcome {
         ctx.flush_waiting();
     }
     ctx.frame();
-    // Decided once, before Start of Combat.
+    // The Start of Combat order was decided before; the first attack goes to the side with more
+    // minions once Start of Combat is over (37.2 logs: equal at the start and one side ahead
+    // afterwards, the side ahead attacked first 11 of 11 times). Equal counts keep the draw.
     let mut side = ctx.first;
+    if initialize {
+        let (a, b) = (ctx.boards[0].len(), ctx.boards[1].len());
+        if a != b {
+            side = usize::from(b > a);
+        }
+    }
     let mut attacks = 0u32;
     let mut truncated = false;
     // Consecutive attack turns in which nothing attacked.
@@ -316,14 +324,12 @@ fn restore_visible_combat_memory(ctx: &mut Ctx) {
     }
 }
 
-/// More minions attacks first; on a tie the higher Tavern Tier; then random.
+/// More minions attacks first; on a tie it is random. (188 37.2 combats: with equal counts the
+/// player with the higher Tavern Tier went first 17 of 42 times -- no tier rule.)
 fn first_attacker(ctx: &mut Ctx) -> Side {
     let (a, b) = (ctx.boards[0].len(), ctx.boards[1].len());
-    let (ta, tb) = (ctx.cs[0].tier, ctx.cs[1].tier);
     if a != b {
         usize::from(b > a)
-    } else if ta != tb {
-        usize::from(tb > ta)
     } else {
         ctx.g.rng.below(2)
     }

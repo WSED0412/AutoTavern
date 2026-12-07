@@ -4588,8 +4588,11 @@ fn m19_deathrattles_summon_where_their_minion_died() {
 }
 
 #[test]
-fn n1_higher_tier_attacks_first_on_equal_boards() {
-    for seed in 0..10 {
+fn n1_equal_boards_pick_the_first_attacker_at_random() {
+    // 37.2 logs (188 combats): with equal minion counts the higher Tavern Tier went first only 17
+    // of 42 times, so the Tier does not decide it.
+    let mut firsts = [0u32; 2];
+    for seed in 0..40 {
         let mut g = game(800 + seed);
         g.cfg.record_log = true;
         set_board(&mut g, 0, &["BG36_345"]);
@@ -4598,8 +4601,9 @@ fn n1_higher_tier_attacks_first_on_equal_boards() {
         g.log.clear();
         g.simulate_combat(0, Some(1), None);
         let first = g.log.iter().find(|l| l.contains(" attacks ")).unwrap();
-        assert!(first.contains("p1"), "{first}");
+        firsts[usize::from(first.contains("p1"))] += 1;
     }
+    assert!(firsts[0] >= 8 && firsts[1] >= 8, "{firsts:?}");
 }
 
 #[test]

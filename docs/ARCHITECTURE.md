@@ -145,7 +145,7 @@ universes, the shared pool and `hero_choices` offers per seat. Phases run
 
 ## Combat
 
-The first attacker is the side with more minions, then the higher Tavern Tier, then random.
+The first attacker is the side with more minions, counted after Start of Combat; with equal counts it is random (the Tavern Tier does not matter: 37.2 logs).
 Start of Combat runs in stages: trinkets, Quest Rewards and Quests → Hero Powers → "Start of
 Combat" Tavern-spell effects → minions in hand → minions on the board; in each stage the first
 attacker's side goes first and deaths resolve after each effect. Then the sides alternate: the
