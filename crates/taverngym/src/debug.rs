@@ -83,6 +83,8 @@ pub fn card_json(c: CardId) -> Value {
     json!({
         "cid": c.0,
         "id": d.id,
+        "dbf": d.dbf,
+        "magnetic": d.kw.has(Kw::MAGNETIC),
         "name": d.name,
         "name_zh": d.name_zh,
         "text": d.text,
