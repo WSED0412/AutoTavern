@@ -1229,6 +1229,7 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
             let mut m = g.with_recruit(p, |ctx| ctx.new_minion(0, c));
             if atk.is_some() || hp.is_some() {
                 m.set_stats(atk.unwrap_or(m.atk), hp.unwrap_or(m.hp));
+                crate::content::s37_undead::sergeant_seen(&mut m);
             }
             let pl = &mut g.players[p];
             match zone.as_str() {
@@ -1295,6 +1296,7 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
             let mut m = g.with_recruit(p, |ctx| ctx.new_minion(0, c));
             if atk.is_some() || hp.is_some() {
                 m.set_stats(atk.unwrap_or(m.atk), hp.unwrap_or(m.hp));
+                crate::content::s37_undead::sergeant_seen(&mut m);
             }
             m.pool_copies = 0;
             g.players[p].owed.push((source, m, true));

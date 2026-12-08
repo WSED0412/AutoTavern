@@ -391,7 +391,12 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 deathrattle: Some(|c, me| {
                     let (a, h) = c.deathrattle_stats(me.side, me.eid).unwrap_or((0, 0));
-                    buff_deity(c, me.side, a * me.g(), h * me.g());
+                    buff_deity(
+                        c,
+                        me.side,
+                        a.saturating_mul(me.g()),
+                        h.saturating_mul(me.g()),
+                    );
                 }),
                 ..E
             },
@@ -402,7 +407,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 start_of_combat: Some(|c, me| {
                     let (a, h) = deity_stats(c, me.side);
-                    c.buff(me.eid, a * me.g(), h * me.g());
+                    c.buff(me.eid, a.saturating_mul(me.g()), h.saturating_mul(me.g()));
                 }),
                 ..E
             },

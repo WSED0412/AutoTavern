@@ -216,6 +216,7 @@ impl Game {
 }
 
 fn run(ctx: &mut Ctx, initialize: bool) -> CombatOutcome {
+    let uneven_before = ctx.boards[0].len() != ctx.boards[1].len();
     if initialize {
         // 37.2: "when you have space in combat" triggers after every Start of Combat effect.
         ctx.in_start_of_combat = true;
@@ -226,12 +227,15 @@ fn run(ctx: &mut Ctx, initialize: bool) -> CombatOutcome {
     ctx.frame();
     // The Start of Combat order was decided before; the first attack goes to the side with more
     // minions once Start of Combat is over (37.2 logs: equal at the start and one side ahead
-    // afterwards, the side ahead attacked first 11 of 11 times). Equal counts keep the draw.
+    // afterwards, the side ahead attacked first 11 of 11 times). Equal counts are a coin flip,
+    // also when Start of Combat made them equal.
     let mut side = ctx.first;
     if initialize {
         let (a, b) = (ctx.boards[0].len(), ctx.boards[1].len());
         if a != b {
             side = usize::from(b > a);
+        } else if uneven_before {
+            side = ctx.g.rng.below(2);
         }
     }
     let mut attacks = 0u32;

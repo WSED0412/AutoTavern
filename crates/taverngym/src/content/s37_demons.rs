@@ -199,7 +199,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 activate: Some((1, TargetSpec::None, |c, me, _| {
                     for sid in c.tavern_minions(me.side) {
                         if let Some((a, h)) = shop_stats(c, me.side, sid) {
-                            c.buff(sid, a * me.g(), h * me.g());
+                            c.buff(sid, a.saturating_mul(me.g()), h.saturating_mul(me.g()));
                         }
                     }
                 })),
