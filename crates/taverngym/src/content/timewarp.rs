@@ -21,9 +21,10 @@ use crate::state::Pending;
 /// Timewarped Investment ("gain 1 extra Chronum at your next Timewarp").
 const INVESTMENT: &str = "BG34_Treasure_300";
 
-/// Timewarp "Power of X" spells (a second Hero Power; Minor Timewarp only).
-fn is_power(d: &CardDef) -> bool {
-    d.id.starts_with("BG34_HeroPowerSpell_")
+/// Timewarp "Power of X" spells (a second Hero Power; Minor Timewarp only). 37.2 adds
+/// BG37_HeroPowerSpell_*.
+pub fn is_power(d: &CardDef) -> bool {
+    d.id.starts_with("BG34_HeroPowerSpell_") || d.id.starts_with("BG37_HeroPowerSpell_")
 }
 
 /// Card-specific offer conditions (Developer Insight).
@@ -373,12 +374,16 @@ fn bought_inner(c: &mut Ctx, side: Side, item: Item) {
         c.cast_spell(side, card, 0, 0, 0);
         return;
     }
-    if c.g.cfg.experimental_mode {
-        c.add_timewarp_purchase(side, item);
+    let hid = if c.g.cfg.experimental_mode {
+        c.add_timewarp_purchase(side, item)
     } else if c.g.players[p].hand.len() >= c.g.cfg.hand_size {
         c.g.players[p].hand_queue.push(item);
+        None
     } else {
-        c.add_to_hand(side, item);
+        c.add_to_hand(side, item)
+    };
+    if let Some(hid) = hid {
+        super::s37_heroes::eternus_lock_bought(c, side, hid);
     }
 }
 

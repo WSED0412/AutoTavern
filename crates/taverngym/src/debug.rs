@@ -11,7 +11,7 @@ use crate::actions::*;
 use crate::cards::{CardId, CardKind, db};
 use crate::engine::{CombatRecord, Ctx, Game, Phase};
 use crate::script::{Shown, flag, implemented, script};
-use crate::state::{Item, Minion, Pending};
+use crate::state::{DeityState, Item, Minion, Pending};
 use crate::types::{Kw, PlayerId, Races, Side};
 
 fn kind_name(k: CardKind) -> &'static str {
@@ -83,6 +83,8 @@ pub fn card_json(c: CardId) -> Value {
     json!({
         "cid": c.0,
         "id": d.id,
+        "dbf": d.dbf,
+        "magnetic": d.kw.has(Kw::MAGNETIC),
         "name": d.name,
         "name_zh": d.name_zh,
         "text": d.text,
@@ -94,6 +96,7 @@ pub fn card_json(c: CardId) -> Value {
         "hp": d.hp,
         "races": race_names(d.races),
         "implemented": implemented(c),
+        "reworked": d.reworked,
         "in_pool": d.pools.minion || d.pools.spell || d.pools.hero || d.pools.trinket,
         "pool_tag": d.pool_tag,
         "reachable": d.reachable,
@@ -240,7 +243,7 @@ fn named_text(c: &Ctx, sh: &Shown) -> Option<(String, String)> {
         "BG33_890t" => {
             let (en, zh) = match sh.counter() {
                 n if n > 0 => {
-                    let spell = db().get(CardId((n - 1) as u16));
+                    let spell = db().get(CardId((n - 1) as u32));
                     (spell.name.as_str(), spell.name_zh.as_str())
                 }
                 _ => ("nothing yet", "（尚未学会法术）"),
@@ -986,6 +989,23 @@ pub enum DebugCmd {
         atk: Option<i32>,
         hp: Option<i32>,
     },
+    /// Owe player p a minion for the next combat "when you have space", fired at a random enemy
+    /// minion when summoned: the one Tavish's Lock and Load (`power`) took from the Tavern.
+    OweMinion {
+        p: PlayerId,
+        power: String,
+        card: String,
+        #[serde(default)]
+        golden: bool,
+        atk: Option<i32>,
+        hp: Option<i32>,
+    },
+    /// Arm player p's Hero Power `power` for the next combat, as if used this turn: the powers
+    /// that only mark themselves when used and act at the Start of Combat (Y'Shaarj).
+    ArmPower {
+        p: PlayerId,
+        power: String,
+    },
     /// Add a spell to hand or shop.
     AddSpell {
         p: PlayerId,
@@ -1006,9 +1026,16 @@ pub enum DebugCmd {
         index: usize,
         atk: Option<i32>,
         hp: Option<i32>,
+        /// Replaces the keywords, except the card's own Cleave (no log tag shows it).
         keywords: Option<Vec<String>>,
         golden: Option<bool>,
         attach: Option<String>,
+        /// The minion's own counter (improvements, Mission progress...).
+        #[serde(default)]
+        counter: Option<i32>,
+        /// Deathrattles it gained from these cards (Unholy Ritual), one entry each.
+        #[serde(default)]
+        gained: Vec<String>,
     },
     ClearZone {
         p: PlayerId,
@@ -1027,12 +1054,16 @@ pub enum DebugCmd {
         #[serde(default)]
         greater: bool,
     },
+    /// The player's Deity numbers; with `card`, also which Deity it is (the lobby's too), given
+    /// to a player without one.
     SetDeity {
         p: PlayerId,
         atk: i32,
         hp: i32,
         #[serde(default)]
         golden: bool,
+        #[serde(default)]
+        card: Option<String>,
     },
     /// Make every countdown fire at the next turn start (scheduled effects, hand locks).
     AdvanceCountdowns {
@@ -1040,6 +1071,12 @@ pub enum DebugCmd {
     },
     /// Reset per-turn limits (hero power, Dark Gift, Activate).
     ResetLimits {
+        p: PlayerId,
+    },
+    /// Mark `p`'s "this game" bonuses (Undead Attack, Automatons summoned...) as already in the
+    /// stats of its minions, as they are in numbers read from a game client
+    /// (`Game::adopt_bonuses`); without it the next re-sync adds every bonus a second time.
+    AdoptBonuses {
         p: PlayerId,
     },
     SetHero {
@@ -1091,6 +1128,11 @@ pub enum DebugCmd {
     AddSecret {
         p: PlayerId,
         card: String,
+    },
+    /// The extra stats player p's Tavern spells give, as `Ctx::spell_extra` counts them: the
+    /// "this game" stat plus the board, Magnetized and trinket bonuses (no state change).
+    SpellExtra {
+        p: PlayerId,
     },
     /// Simulate `n` combats a vs b on copies (no state change).
     CombatPreview {
@@ -1189,6 +1231,7 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
             let mut m = g.with_recruit(p, |ctx| ctx.new_minion(0, c));
             if atk.is_some() || hp.is_some() {
                 m.set_stats(atk.unwrap_or(m.atk), hp.unwrap_or(m.hp));
+                crate::content::s37_undead::sergeant_seen(&mut m);
             }
             let pl = &mut g.players[p];
             match zone.as_str() {
@@ -1210,6 +1253,55 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
                     .push(crate::state::ShopSlot::new(m.eid, Item::Minion(m))),
                 _ => return Err("zone must be board/hand/shop".into()),
             }
+        }
+        DebugCmd::SpellExtra { p } => {
+            check(p)?;
+            let board = std::mem::take(&mut g.players[p].board);
+            let mut ctx = Ctx::new(g, [board, Vec::new()], [Some(p), None], false);
+            let (atk, hp) = ctx.spell_extra(0);
+            let board = std::mem::take(&mut ctx.boards[0]);
+            drop(ctx);
+            g.players[p].board = board;
+            return Ok(json!({ "atk": atk, "hp": hp }));
+        }
+        DebugCmd::ArmPower { p, power } => {
+            check(p)?;
+            let source = card(&power)?;
+            if !crate::content::ARMED_POWERS.contains(&db().get(source).id.as_str()) {
+                return Err(format!("{power} is not a Hero Power that arms for combat"));
+            }
+            let Some(h) = g.players[p].powers.iter_mut().find(|h| h.card == source) else {
+                return Err(format!("player {p} does not have the Hero Power {power}"));
+            };
+            h.counter = 1;
+        }
+        DebugCmd::OweMinion {
+            p,
+            power,
+            card: id,
+            golden,
+            atk,
+            hp,
+        } => {
+            check(p)?;
+            let source = card(&power)?;
+            if !g.players[p].has_power_id(source) {
+                return Err(format!("player {p} does not have the Hero Power {power}"));
+            }
+            let mut c = card(&id)?;
+            if db().get(c).kind != CardKind::Minion {
+                return Err(format!("{id} is not a minion"));
+            }
+            if golden {
+                c = db().golden_of(c);
+            }
+            let mut m = g.with_recruit(p, |ctx| ctx.new_minion(0, c));
+            if atk.is_some() || hp.is_some() {
+                m.set_stats(atk.unwrap_or(m.atk), hp.unwrap_or(m.hp));
+                crate::content::s37_undead::sergeant_seen(&mut m);
+            }
+            m.pool_copies = 0;
+            g.players[p].owed.push((source, m, true));
         }
         DebugCmd::AddSpell {
             p,
@@ -1275,7 +1367,17 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
             keywords,
             golden,
             attach,
+            counter,
+            gained,
         } => {
+            let mut gained_ids = Vec::new();
+            for id in &gained {
+                let c = card(id)?;
+                if !script(c).is_some_and(|s| s.deathrattle.is_some()) {
+                    return Err(format!("{id} has no scripted Deathrattle to gain"));
+                }
+                gained_ids.push(c);
+            }
             check(p)?;
             let attach = match attach {
                 Some(a) if !a.is_empty() => Some(card(&a)?),
@@ -1302,10 +1404,19 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
                     m.record(None, crate::state::ModKind::Set, m.atk, m.max_hp);
                 }
             }
+            if let Some(n) = counter {
+                m.counter = n;
+            }
+            m.gained_dr.extend(gained_ids);
             if let Some(ks) = keywords {
                 let mut k = Kw::NONE;
                 for s in &ks {
                     k.set(Kw::from_name(s));
+                }
+                // A card's own Cleave ("also damages the minions next to whomever this attacks")
+                // is no tag in Power.log, so a keyword list read from a log never names it.
+                if let Some(sc) = script(m.card) {
+                    k.set(Kw(sc.innate.0 & Kw::CLEAVE.0));
                 }
                 m.kw = k;
                 m.shield_hits = if k.has(Kw::DIVINE_SHIELD) {
@@ -1397,8 +1508,38 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
             };
             g.offer_trinkets(p, kind);
         }
-        DebugCmd::SetDeity { p, atk, hp, golden } => {
+        DebugCmd::SetDeity {
+            p,
+            atk,
+            hp,
+            golden,
+            card: id,
+        } => {
             check(p)?;
+            if let Some(id) = id {
+                let c = db().normal_of(card(&id)?);
+                if crate::content::deity_count(c).is_none() {
+                    return Err(format!("{id} is not a Deity"));
+                }
+                g.deity = Some(c);
+                // The lobby has one Deity: the other players' Deities become it too (their own
+                // stats are kept).
+                for (q, pl) in g.players.iter_mut().enumerate() {
+                    if q != p
+                        && let Some(d) = pl.deity.as_mut()
+                    {
+                        d.card = c;
+                    }
+                }
+                let d = g.players[p].deity.get_or_insert(DeityState {
+                    card: c,
+                    atk,
+                    hp,
+                    golden,
+                    reborn: false,
+                });
+                d.card = c;
+            }
             if let Some(d) = g.players[p].deity.as_mut() {
                 d.atk = atk;
                 d.hp = hp;
@@ -1415,6 +1556,10 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
                 h.locked = 0;
                 h.held = false;
             }
+        }
+        DebugCmd::AdoptBonuses { p } => {
+            check(p)?;
+            g.adopt_bonuses(p);
         }
         DebugCmd::ResetLimits { p } => {
             check(p)?;
@@ -1606,6 +1751,16 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
             }
             // Every iteration clones the whole game: cap it (the server holds its lock).
             let n = n.clamp(1, 5000);
+            // The hero damage a fight deals is capped early in the game (5 / 10 / 15 while more
+            // than four players are alive); the averages are of the capped damage, as dealt.
+            let alive = match g.turn_alive {
+                0 => g.alive_count(),
+                k => k,
+            };
+            let cap = g.cfg.damage_cap(g.turn, alive);
+            // A state that names b as the ghost (a scene of a fight with an eliminated player's
+            // warband) is a ghost fight too.
+            let ghost_b = ghost_b || g.ghost_player == Some(b);
             let mut wins = [0u32; 3];
             let mut dmg = [0i64; 2];
             let mut sample = Value::Null;
@@ -1629,7 +1784,13 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
                 };
                 wins[out.winner as usize] += 1;
                 if out.winner < 2 {
-                    dmg[out.winner as usize] += out.damage as i64;
+                    // Beating a ghost deals no hero damage.
+                    let d = if ghost_b && out.winner == 0 {
+                        0
+                    } else {
+                        cap.map_or(out.damage, |c| out.damage.min(c))
+                    };
+                    dmg[out.winner as usize] += d as i64;
                 }
                 if details {
                     // Apply the actual native loss-damage path, including the cap,

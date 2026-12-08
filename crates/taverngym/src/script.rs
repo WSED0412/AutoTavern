@@ -75,6 +75,8 @@ pub enum TargetSpec {
     AnyNonGolden,
     /// A card in the owner's hand (discard costs).
     Hand,
+    /// A Tavern spell in the owner's hand that gives stats (Squirky).
+    HandStatSpell,
     /// Friendly board minion that has the given hook (Battlecry / Rally / Deathrattle).
     FriendlyHas(Hook),
     /// Friendly or tavern minion of tier <= n (Duplicating Lens).
@@ -476,7 +478,7 @@ pub fn implemented(c: CardId) -> bool {
     static CACHE: OnceLock<Vec<bool>> = OnceLock::new();
     let cache = CACHE.get_or_init(|| {
         (0..db().len())
-            .map(|i| implemented_uncached(CardId(i as u16)))
+            .map(|i| implemented_uncached(CardId(i as u32)))
             .collect()
     });
     cache.get(c.idx()).copied().unwrap_or(false)
@@ -498,6 +500,7 @@ fn implemented_uncached(c: CardId) -> bool {
         .replace("Reborn", "")
         .replace("Windfury", "")
         .replace("Venomous", "")
+        .replace("Resilient", "")
         .replace("Stealth", "")
         .replace("Magnetic", "")
         .replace([',', '.', ' '], "");

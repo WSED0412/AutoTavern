@@ -32,9 +32,10 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     } = e
                         && *side == me.side
                     {
+                        // 37.2: +3/+3 (was +2/+2).
                         for _ in 0..me.g() {
                             for t in c.friendly(me.side) {
-                                c.buff(t, 2, 2);
+                                c.buff(t, 3, 3);
                             }
                         }
                     }
@@ -171,6 +172,25 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
+        // Timewarped Vaelastrasz: Rally: get 1 (2) random Dragon(s) (of your Tier or lower, as
+        // the Buddy Vaelastrasz). Seen in a 37.2 game though the asset list leaves it out of the
+        // Timewarp pool.
+        (
+            "BG34_Giant_585",
+            Script {
+                rally: Some(|c, me, _| {
+                    let tier = c.tier(me.side);
+                    for _ in 0..me.g() {
+                        if let Some(m) =
+                            c.random_minion(|d| d.races.intersects(Races::DRAGON) && d.tier <= tier)
+                        {
+                            c.give_card(me.side, m);
+                        }
+                    }
+                }),
+                ..E
+            },
+        ),
         // Timewarped Sailor: Divine Shield. The Tavern offers 1 (2) extra Pirate(s) whenever it
         // is Refreshed (up to your Tier, as Shining Sailor).
         (
@@ -185,14 +205,17 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Collector: also damages adjacent minions. Rally: if you control 4 Golden
-        // minions, gain Divine Shield (same golden text). "4" = at least 4, itself included.
+        // Timewarped Collector (37.2): also damages adjacent minions. Rally: if you control
+        // another Golden minion, gain Divine Shield (same golden text).
         (
             "BG34_Giant_680",
             Script {
                 innate: Kw::CLEAVE,
                 rally: Some(|c, me, _| {
-                    if c.friendly_where(me.side, |m| m.golden).len() >= 4 {
+                    if !c
+                        .friendly_where(me.side, |m| m.golden && m.eid != me.eid)
+                        .is_empty()
+                    {
                         c.give_kw(me.eid, Kw::DIVINE_SHIELD);
                     }
                 }),
@@ -211,13 +234,16 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Prismscale: Avenge (2): get 1 (2) Azerite Empowerment(s).
+        // Timewarped Prismscale (37.2): at the end of your turn, cast Azerite Empowerment
+        // twice (golden: four times).
         (
             "BG34_PreMadeChamp_022",
             Script {
-                avenge: Some((2, 2, |c, me| {
-                    give_n(c, me.side, AZERITE_EMPOWERMENT, me.g() as usize)
-                })),
+                end_of_turn: Some(|c, me| {
+                    for _ in 0..2 * me.g() {
+                        c.cast_spell(me.side, cid(AZERITE_EMPOWERMENT), 0, 0, 0);
+                    }
+                }),
                 ..E
             },
         ),

@@ -438,6 +438,10 @@ pub struct HandCard {
     /// from the start like any locked card; `locked` stays 1 while it is held.
     #[serde(default)]
     pub held: bool,
+    /// Squirky: this Tavern spell gives an extra +n/+n (each stat gain it gives through
+    /// `Ctx::spell_buff`).
+    #[serde(default)]
+    pub extra: i32,
     /// What lets a held card go belongs to the card, not to the Hero Power that gave it, so it also
     /// unlocks after that power is replaced: the Gold the player still has to spend before it
     /// unlocks (Thorim: 60 at the pick), or 0 for a card that unlocks when the Tavern reaches its
@@ -483,6 +487,10 @@ pub struct ShopSlot {
     /// Buy price override for this card (Chillmere Mosaic: "They cost (1)").
     #[serde(default)]
     pub price: Option<i32>,
+    /// Gold taken off this card's price by effects ("reduce the cost of ... by (1)"), applied
+    /// after the price and the auras (`Game::slot_price`).
+    #[serde(default)]
+    pub discount: i32,
     /// Kept from last turn by a Freeze: not a new card of the turn-start refill (effects
     /// that act on the cards a Refresh brought in skip it).
     #[serde(default)]
@@ -501,6 +509,7 @@ impl ShopSlot {
             item,
             frozen: false,
             price: None,
+            discount: 0,
             kept: false,
             filled: false,
         }
@@ -538,6 +547,25 @@ pub struct PlayerStats {
     pub undead_hp: i32,
     pub beetle_atk: i32,
     pub beetle_hp: i32,
+    /// Damage your hero has taken this game (Pain Promoter), rewound damage included.
+    #[serde(default)]
+    pub hero_damage_taken: i32,
+    /// "Minions in the Tavern from Tier 3 and below have +N/+N this game" (Void Pup Trainer).
+    #[serde(default)]
+    pub tavern_low_atk: i32,
+    #[serde(default)]
+    pub tavern_low_hp: i32,
+    /// Ancestral Automatons summoned this game (37.2).
+    #[serde(default)]
+    pub automatons_summoned: i32,
+    /// Future Fighter: Battlecry minions still to buy at (1) less, one discount each.
+    #[serde(default)]
+    pub battlecry_discounts: i32,
+    /// "Your Beasts have +N/+N this game (wherever they are)" (37.2 Goldrinn and Blessings).
+    #[serde(default)]
+    pub beast_atk: i32,
+    #[serde(default)]
+    pub beast_hp: i32,
     pub eternal_knight_deaths: i32,
     /// Eternal Portrait (greater): +4/+2 for Eternal Knights per friendly Undead death.
     #[serde(default)]

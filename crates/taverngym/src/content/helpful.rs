@@ -15,8 +15,10 @@
 //! 11. a page of 7 Tavern spells                           (half weight)
 //!
 //! Sources, checked in this order, one per Refresh: Knockoff Wisdomball (its next 2
-//! Refreshes), Chromie (1, golden 2, per turn), Wondrous Wisdomball (the first Refresh after
-//! getting it for sure, then 50% each).
+//! Refreshes), Chromie (1, golden 2, per turn), Timewarped Wisdomball (this turn: as Wondrous
+//! Wisdomball, the first Refresh after casting it for sure, then 50% each -- the chance is not
+//! published, so it follows Wondrous), Wondrous Wisdomball (the first Refresh after getting it
+//! for sure, then 50% each).
 
 use super::*;
 use crate::state::ShopSlot;
@@ -24,6 +26,8 @@ use crate::state::ShopSlot;
 const KNOCKOFF: &str = "BG30_802";
 const WONDROUS: &str = "BG24_Reward_313";
 const CHROMIE: &str = "TB_BaconShop_HERO_57_Buddy";
+/// Timewarped Wisdomball (37.2): its turn data is 1 after the cast, 2 once a Refresh was helpful.
+pub(crate) const TIMEWARPED: &str = "BG37_Giant_887";
 const PAGE: usize = 7;
 const UTILITY_PAGE: [&str; 7] = [
     "BG36_620",     // Boom-in-a-Box
@@ -64,6 +68,19 @@ fn take_source(c: &mut Ctx, side: Side) -> bool {
     {
         m.counter -= 1;
         return true;
+    }
+    let timewarped = cid(TIMEWARPED);
+    match c.turn_data(side, timewarped) {
+        0 => {}
+        1 => {
+            c.add_turn_data(side, timewarped, 1);
+            return true;
+        }
+        _ => {
+            if c.g.rng.below(2) == 0 {
+                return true;
+            }
+        }
     }
     if c.player_ref(side).is_some_and(|p| p.has_reward(WONDROUS)) {
         let wondrous = cid(WONDROUS);

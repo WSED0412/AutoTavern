@@ -3,13 +3,9 @@
 use super::heroes::shown_left;
 use super::*;
 
+/// King Mukla's banana (37.2): a Tavern Dish Banana (was a Banana, 33% a Big Banana).
 fn give_banana(c: &mut Ctx, side: Side) {
-    let card = if c.g.rng.chance(33, 100) {
-        "BG_TB_006"
-    } else {
-        "BG_EX1_014t"
-    };
-    c.give_card(side, cid(card));
+    c.give_card(side, cid("BG28_897"));
 }
 
 fn passive(s: Script) -> Script {

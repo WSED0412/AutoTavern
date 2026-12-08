@@ -66,6 +66,9 @@ pub use quests::{
 pub(crate) use trinkets_3702::prepare_options as prepare_trinket_options;
 pub use trinkets_p1::trinket_on_create;
 pub use trinkets_p2::aurum_gold_check;
+/// Hero Powers whose use only arms them (`counter = 1`) for the next Start of Combat, so a scene
+/// can arm one the log shows used (`debug::DebugCmd::ArmPower`).
+pub const ARMED_POWERS: &[&str] = &["TB_BaconShop_HP_103"];
 pub use trinkets_p3::{player_refresh, price_rule_used, sargeras_ready, tapestry_armed};
 pub(crate) use trinkets_p6::initialize_instance;
 pub use trinkets_p6::{
@@ -78,6 +81,19 @@ pub mod helpful;
 mod putricide;
 mod quilboar;
 mod quilboar_p1;
+mod s37_aberrations;
+pub mod s37_beasts;
+mod s37_demons;
+pub mod s37_dragons;
+mod s37_elementals;
+mod s37_heroes;
+pub mod s37_mechs;
+mod s37_murlocs;
+mod s37_neutral;
+pub mod s37_pirates;
+mod s37_quilboar;
+pub mod s37_undead;
+mod season37;
 mod spells;
 mod spells_p2;
 mod tier7;
@@ -119,6 +135,19 @@ pub fn is_tavern_spell(card: CardId) -> bool {
     def.kind == crate::cards::CardKind::TavernSpell
         && def.tier > 0
         && !def.id.starts_with("BG31_HERO_801pt")
+}
+
+/// Squirky's choice: a Tavern spell in hand that gives stats ("+2/+2", "+3 Health"...: a "+"
+/// followed by a number in its text).
+pub fn stat_spell_in_hand(h: &crate::state::HandCard) -> bool {
+    let crate::state::Item::Spell { card, data } = h.item else {
+        return false;
+    };
+    if !is_tavern_spell_instance(card, data) {
+        return false;
+    }
+    let t = db().get(db().normal_of(card)).text.as_bytes();
+    t.windows(2).any(|w| w[0] == b'+' && w[1].is_ascii_digit())
 }
 
 /// Bloodbinder's special Blood Gems explicitly also count as Tavern spells.
@@ -202,6 +231,19 @@ pub fn all_scripts() -> Vec<(&'static str, Script)> {
     v.extend(tw_dragons_pirates::scripts());
     v.extend(tw_murlocs_mechs::scripts());
     v.extend(tw_quilboar_neutral::scripts());
+    v.extend(season37::scripts());
+    v.extend(s37_aberrations::scripts());
+    v.extend(s37_heroes::scripts());
+    v.extend(s37_beasts::scripts());
+    v.extend(s37_demons::scripts());
+    v.extend(s37_dragons::scripts());
+    v.extend(s37_elementals::scripts());
+    v.extend(s37_mechs::scripts());
+    v.extend(s37_murlocs::scripts());
+    v.extend(s37_pirates::scripts());
+    v.extend(s37_quilboar::scripts());
+    v.extend(s37_undead::scripts());
+    v.extend(s37_neutral::scripts());
     v.extend(tw_spells::scripts());
     v
 }
@@ -337,6 +379,8 @@ pub fn on_discard(c: &mut Ctx, side: Side, card: CardId) {
         }
         // Corrupted Coin: increase max Gold by 2.
         "BG36_303" => c.add_max_gold(side, 2),
+        // Growing Ooze (37.2).
+        s37_aberrations::GROWING_OOZE => s37_aberrations::growing_ooze_discarded(c, side),
         _ => {}
     }
 }
@@ -397,6 +441,11 @@ pub fn hand_start_of_turn(c: &mut Ctx, side: Side) {
             Item::Spell { card, data } if *card == lb => {
                 *data -= 1;
                 *data <= 0
+            }
+            // Timewarped Piggy Bank (37.2): improves each turn in hand.
+            Item::Spell { card, data } if *card == crate::cardid!("BG37_Giant_880") => {
+                *data += 1;
+                false
             }
             _ => false,
         };
@@ -483,6 +532,27 @@ pub fn effect_target_spec(spell: CardId) -> Option<TargetSpec> {
     } else {
         s.spell_target
     })
+}
+
+/// The target for `spell` cast by an effect "on `prefer` if possible": 0 for a spell without a
+/// target, `prefer` when the spell may target it, else a random legal target; None when the spell
+/// has no legal target (it is not cast).
+pub fn aim_effect_spell(
+    c: &mut Ctx,
+    side: Side,
+    spell: CardId,
+    prefer: EntityId,
+) -> Option<EntityId> {
+    let spec = effect_target_spec(spell).unwrap_or(TargetSpec::None);
+    if spec == TargetSpec::None {
+        return Some(0);
+    }
+    let opts = c.legal_targets(side, spec, 0);
+    if opts.contains(&prefer) {
+        Some(prefer)
+    } else {
+        c.g.rng.pick(&opts).copied()
+    }
 }
 
 /// Whether a minion counts as "of your type `t`" for offers that follow the warband (the Dark Gift
@@ -663,6 +733,27 @@ pub fn aimed_at_me(c: &Ctx, me: Me, e: &Event) -> bool {
     c.cast_from_hand
         && matches!(e, Event::SpellCast { side, target, .. }
             if *side == me.side && *target == me.eid)
+}
+
+/// One use of a minion's "(N times per turn)" effect, counted on the minion itself
+/// (`flag::TURN_USES`, cleared by `reset_turn_uses`): false once its `limit` uses are spent.
+/// Each copy has its own uses.
+pub fn use_per_turn(c: &mut Ctx, eid: EntityId, limit: i32) -> bool {
+    let Some(m) = c.minion_mut(eid) else {
+        return false;
+    };
+    if m.counter >= limit {
+        return false;
+    }
+    m.counter += 1;
+    true
+}
+
+/// `start_of_turn` of a `flag::TURN_USES` minion: its uses start again.
+pub fn reset_turn_uses(c: &mut Ctx, me: Me) {
+    if let Some(m) = c.minion_mut(me.eid) {
+        m.counter = 0;
+    }
 }
 
 /// Hold the hand card `hid`: locked until its own condition lets go of it
@@ -956,7 +1047,7 @@ pub fn after_discover(
             let prev = c.card_data(side, source);
             let Some(p) = c.player(side) else { return };
             if prev > 0 {
-                let old = CardId((prev - 1) as u16);
+                let old = CardId((prev - 1) as u32);
                 if let Some(i) = p.rewards.iter().position(|r| *r == old) {
                     p.rewards.remove(i);
                 }
@@ -1637,14 +1728,22 @@ pub fn buddy_power(c: &Ctx, side: Side, id: &str) -> i32 {
         .sum()
 }
 
-/// The Bonus Keywords.
+/// The number of friendly Aberrations that must die in a combat to awaken this Deity: the
+/// "Deity (N)" of its text (37.2).
+pub fn deity_count(card: CardId) -> Option<u32> {
+    let text = &db().get(db().normal_of(card)).text;
+    let rest = text.split("Deity (").nth(1)?;
+    rest.split(')').next()?.trim().parse().ok()
+}
+
+/// The Bonus Keywords (37.2: Resilient replaced Stealth).
 pub const BONUS_KWS: [Kw; 6] = [
     Kw::TAUNT,
     Kw::DIVINE_SHIELD,
     Kw::WINDFURY,
     Kw::REBORN,
     Kw::VENOMOUS,
-    Kw::STEALTH,
+    Kw::RESILIENT,
 ];
 
 /// Number of different Bonus Keywords in `side`'s warband.

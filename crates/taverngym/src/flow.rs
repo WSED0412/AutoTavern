@@ -72,7 +72,8 @@ pub const PARADOX_VARIANTS: [&str; 5] = [
     "BG36_360t6",
     "BG36_360t9",
 ];
-pub const DEITIES: [&str; 2] = ["BGFYM_000", "BGFYM_011"];
+/// C'Thun, Y'Shaarj and (37.2) N'Zoth.
+pub const DEITIES: [&str; 3] = ["BGFYM_000", "BGFYM_011", "BGFYM_009"];
 
 impl Game {
     /// The heroes of the hero pool that belong in this lobby (`hero_fits`): the same set
@@ -487,8 +488,9 @@ impl Game {
         };
         // Two separate tests: a Greater offer moved onto the Lesser turn (Marin with Ornate
         // Clock) comes that turn too, on top of the Lesser one.
-        let greater_due = turn >= greater && !pl.greater_offered;
-        if turn == lesser {
+        let trinkets = self.cfg.trinkets_enabled;
+        let greater_due = trinkets && turn >= greater && !pl.greater_offered;
+        if trinkets && turn == lesser {
             self.offer_trinkets(p, CardKind::TrinketLesser);
         }
         if greater_due {

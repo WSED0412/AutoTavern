@@ -117,6 +117,10 @@ pub struct RulesConfig {
     pub max_effect_depth: u32,
 
     // --- Trinkets (client tips GLUE_TIP_BACON_28/29) ------------------------------------------------
+    /// Everyone is offered Trinkets on the trinket turns. Off since 37.2 ("Trinkets are
+    /// rotating out"); heroes that offer them (Marin, Buttons) still do.
+    #[serde(default)]
+    pub trinkets_enabled: bool,
     pub lesser_trinket_turn: u32,
     pub greater_trinket_turn: u32,
     pub trinket_choices: usize,
@@ -169,7 +173,7 @@ pub struct RulesConfig {
     #[serde(default)]
     pub volumizer_attached_grow: bool,
 
-    // --- Timewarped Tavern (34.2 system; off in 36.6.3) -------------------------------------
+    // --- Timewarped Tavern (34.2 system; off in 36.6.3, back in 37.2) -----------------------
     /// Every player visits the Timewarped Tavern on `timewarp_turns` (Minor, Major). Off:
     /// the system is not active in the current patch; Morchie and Murozond still visit on
     /// their own turns, and effects can still Discover Timewarp cards.
@@ -260,6 +264,7 @@ impl Default for RulesConfig {
             damage_cap_until_alive: 4,
             max_combat_attacks: 400,
             max_effect_depth: 64,
+            trinkets_enabled: false,
             lesser_trinket_turn: 6,
             greater_trinket_turn: 9,
             trinket_choices: 4,
@@ -276,7 +281,8 @@ impl Default for RulesConfig {
             dark_gift_t9_first_t5_pct: 50,
             dark_gift_late_t6_pct: 50,
             volumizer_attached_grow: false,
-            timewarp_enabled: false,
+            // 37.2: the Timewarped Tavern returns on turns 6 and 9.
+            timewarp_enabled: true,
             experimental_mode: false,
             timewarp_turns: timewarp_turns(),
             timewarp_chronum: 2,

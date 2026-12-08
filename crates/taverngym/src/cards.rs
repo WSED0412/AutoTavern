@@ -59,26 +59,28 @@ macro_rules! cardid {
 
 /// Dense index into the card database.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, Default)]
-pub struct CardId(pub u16);
+pub struct CardId(pub u32);
 
 impl CardId {
     /// Marks a second instance of a card that keeps its own state: Souvenir Stand's copy of
     /// a trinket the player already owns. It has the same card data and script (`db().get`
     /// and `script` ignore the mark) but is a different key for per-card counters.
-    pub const COPY: u16 = 0x8000;
-    /// The table has fewer than 4096 definitions. Four high bits distinguish up to
-    /// sixteen owned instances (Eclipse, Souvenir Stand, Cubes), without changing
-    /// the historic first-copy bit or any unmarked card index.
-    pub const INSTANCE_MASK: u16 = 0xf000;
-    pub const BASE_MASK: u16 = !Self::INSTANCE_MASK;
+    pub const COPY: u32 = 0x8_0000;
+    /// The low 16 bits index the table (fewer than 65536 definitions; 37.2 passed 4096).
+    /// The four bits above distinguish up to sixteen owned instances (Eclipse, Souvenir
+    /// Stand, Cubes), with the same mark encoding as the former 12-bit layout: the first-copy
+    /// mark is still `COPY`, and an unmarked card index is unchanged.
+    pub const INSTANCE_SHIFT: u32 = 16;
+    pub const INSTANCE_MASK: u32 = 0xf << Self::INSTANCE_SHIFT;
+    pub const BASE_MASK: u32 = (1 << Self::INSTANCE_SHIFT) - 1;
     pub const INSTANCES: u16 = 16;
     pub fn instance(self, ordinal: u16) -> CardId {
         assert!(ordinal < Self::INSTANCES);
-        let mark = (ordinal >> 1) | ((ordinal & 1) << 3);
-        CardId(self.base().0 | (mark << 12))
+        let mark = u32::from((ordinal >> 1) | ((ordinal & 1) << 3));
+        CardId(self.base().0 | (mark << Self::INSTANCE_SHIFT))
     }
     pub fn instance_ordinal(self) -> u16 {
-        let mark = self.0 >> 12;
+        let mark = ((self.0 & Self::INSTANCE_MASK) >> Self::INSTANCE_SHIFT) as u16;
         ((mark & 7) << 1) | (mark >> 3)
     }
     pub fn copy(self) -> CardId {
@@ -184,6 +186,9 @@ pub struct CardDef {
     pub pool_tag: u8,
     /// Explicitly reachable from current pool roots (tokens, generated cards...).
     pub reachable: bool,
+    /// The card's effect changed in a later patch than its script follows (text or behaviour
+    /// keywords differ in the newer client data): its script, if any, plays the old effect.
+    pub reworked: bool,
     pub hero_power: Option<CardId>,
     /// Spellcraft minion: the temporary spell it gives (BACON_SPELLCRAFT_ID).
     pub spellcraft: Option<CardId>,
@@ -257,6 +262,8 @@ struct RawCard {
     #[serde(default)]
     reachable: bool,
     #[serde(default)]
+    reworked: bool,
+    #[serde(default)]
     hero_power: String,
     #[serde(default)]
     spellcraft: String,
@@ -308,7 +315,7 @@ impl CardDb {
         );
         let mut by_id = FxMap::with_capacity_and_hasher(raw.cards.len(), Default::default());
         for (i, c) in raw.cards.iter().enumerate() {
-            by_id.insert(c.id.clone(), CardId(i as u16));
+            by_id.insert(c.id.clone(), CardId(i as u32));
         }
         let lookup = |s: &str| {
             if s.is_empty() {
@@ -340,7 +347,7 @@ impl CardDb {
                     assoc = assoc.union(Races::from_name(r));
                 }
                 CardDef {
-                    cid: CardId(i as u16),
+                    cid: CardId(i as u32),
                     id: c.id.clone(),
                     dbf: c.dbf,
                     kind: CardKind::parse(&c.kind),
@@ -373,6 +380,7 @@ impl CardDb {
                     text_zh: c.text_zh.clone(),
                     pool_tag: c.pool_tag,
                     reachable: c.reachable,
+                    reworked: c.reworked,
                     hero_power: lookup(&c.hero_power),
                     spellcraft: lookup(&c.spellcraft),
                     spellcraft_spell: c.spellcraft_spell,
@@ -468,11 +476,12 @@ mod tests {
     #[test]
     fn pool_counts_match_current_ruleset() {
         let d = db();
-        assert_eq!(d.iter().filter(|c| c.pools.minion).count(), 245);
-        assert_eq!(d.iter().filter(|c| c.pools.hero).count(), 116);
-        assert_eq!(d.iter().filter(|c| c.pools.spell).count(), 70);
-        // 37.0.3: Emergency Gearblade left the Lesser Trinket pool.
-        assert_eq!(d.iter().filter(|c| c.pools.trinket).count(), 233);
+        // 37.2 (tools/overlays/37.2.json): pool tags of the 258741 client data on top of the
+        // 37.0.3 pools (245 minions, 116 heroes, 70 spells, 233 trinkets).
+        assert_eq!(d.iter().filter(|c| c.pools.minion).count(), 244);
+        assert_eq!(d.iter().filter(|c| c.pools.hero).count(), 118);
+        assert_eq!(d.iter().filter(|c| c.pools.spell).count(), 74);
+        assert_eq!(d.iter().filter(|c| c.pools.trinket).count(), 215);
     }
 
     #[test]

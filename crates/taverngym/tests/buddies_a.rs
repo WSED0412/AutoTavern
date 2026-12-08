@@ -190,6 +190,22 @@ fn tamuzo_doubles_combat_summons_and_gadrin() {
 }
 
 #[test]
+fn tamuzo_multiplies_after_the_other_summon_effects() {
+    // A 37.2 log: Golden Tamuzo (left) and Stalwart Kodo 55/70 (right); a 43/42 Sewer Rat
+    // summoned went to 153/182 (Kodo) and then 459/546 (Tamuzo), not 239/266.
+    let mut g = game(510);
+    let mut t = minion(&mut g, 0, "BG23_HERO_201_Buddy_G");
+    t.atk = 64;
+    let mut k = minion(&mut g, 0, "BG34_322");
+    (k.atk, k.max_hp, k.hp) = (55, 70, 70);
+    let mut ctx = taverngym::engine::Ctx::new(&mut g, [vec![t, k], vec![]], [Some(0), None], true);
+    let mut m = ctx.new_minion(0, cid("BG19_010"));
+    (m.atk, m.max_hp, m.hp) = (43, 42, 42);
+    ctx.summon(0, 2, m);
+    assert_eq!((ctx.boards[0][2].atk, ctx.boards[0][2].hp), (459, 546));
+}
+
+#[test]
 fn veranus_transforms_left_neighbour_up() {
     let mut g = game(509);
     set_board(&mut g, 0, &["BG36_345", "BG27_HERO_801_Buddy"]);

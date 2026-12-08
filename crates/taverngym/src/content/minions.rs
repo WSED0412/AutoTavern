@@ -688,6 +688,22 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
+        // N'Zoth (37.2): Deity (3), Taunt. Deathrattle: return to sleep; reawakens after 3
+        // more friendly Aberrations die (Deities excepted).
+        (
+            "BGFYM_009",
+            Script {
+                deathrattle: Some(|c, me| {
+                    // Triggered while N'Zoth is still alive (Monstrous Macaw): it does not sleep.
+                    if c.combat && !c.minion(me.eid).is_some_and(|m| m.alive()) {
+                        c.cs[me.side].deity_awakened = false;
+                        c.cs[me.side].aberration_deaths = 0;
+                        c.cs[me.side].deity_eid = 0;
+                    }
+                }),
+                ..E
+            },
+        ),
     ]
 }
 
@@ -962,15 +978,10 @@ fn cutthroat_kthir(c: &mut Ctx, me: Me, e: &Event) {
 
 /// Goldrinn: Beasts have +7/+7 until next turn -- in combat a combat-wide aura, so Beasts summoned
 /// later get it too (33.2.2 wording "rest of this combat").
+/// Goldrinn (37.2): your Beasts have +5/+5 (+10/+10) this game, wherever they are.
 fn goldrinn(c: &mut Ctx, me: Me) {
-    let k = 7 * me.g();
-    if c.combat {
-        c.cs[me.side].beast_atk_aura += k;
-        c.cs[me.side].beast_hp_aura += k;
-    }
-    for e in c.friendly_where(me.side, |m| m.is(Races::BEAST)) {
-        c.buff_temp(e, k, k);
-    }
+    let k = 5 * me.g();
+    super::s37_beasts::beasts_this_game(c, me.side, k, k);
 }
 
 fn ghastcoiler(c: &mut Ctx, me: Me) {

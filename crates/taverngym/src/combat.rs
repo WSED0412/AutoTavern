@@ -216,13 +216,28 @@ impl Game {
 }
 
 fn run(ctx: &mut Ctx, initialize: bool) -> CombatOutcome {
+    let uneven_before = ctx.boards[0].len() != ctx.boards[1].len();
     if initialize {
+        // 37.2: "when you have space in combat" triggers after every Start of Combat effect.
+        ctx.in_start_of_combat = true;
         start_of_combat(ctx);
+        ctx.in_start_of_combat = false;
         ctx.flush_waiting();
     }
     ctx.frame();
-    // Decided once, before Start of Combat.
+    // The Start of Combat order was decided before; the first attack goes to the side with more
+    // minions once Start of Combat is over (37.2 logs: equal at the start and one side ahead
+    // afterwards, the side ahead attacked first 11 of 11 times). Equal counts are a coin flip,
+    // also when Start of Combat made them equal.
     let mut side = ctx.first;
+    if initialize {
+        let (a, b) = (ctx.boards[0].len(), ctx.boards[1].len());
+        if a != b {
+            side = usize::from(b > a);
+        } else if uneven_before {
+            side = ctx.g.rng.below(2);
+        }
+    }
     let mut attacks = 0u32;
     let mut truncated = false;
     // Consecutive attack turns in which nothing attacked.
@@ -313,14 +328,12 @@ fn restore_visible_combat_memory(ctx: &mut Ctx) {
     }
 }
 
-/// More minions attacks first; on a tie the higher Tavern Tier; then random.
+/// More minions attacks first; on a tie it is random. (188 37.2 combats: with equal counts the
+/// player with the higher Tavern Tier went first 17 of 42 times -- no tier rule.)
 fn first_attacker(ctx: &mut Ctx) -> Side {
     let (a, b) = (ctx.boards[0].len(), ctx.boards[1].len());
-    let (ta, tb) = (ctx.cs[0].tier, ctx.cs[1].tier);
     if a != b {
         usize::from(b > a)
-    } else if ta != tb {
-        usize::from(tb > ta)
     } else {
         ctx.g.rng.below(2)
     }
@@ -572,7 +585,7 @@ pub fn attack_now(ctx: &mut Ctx, side: Side, attacker: EntityId) {
     else {
         return;
     };
-    ctx.guard(crate::guard::Site::AttackNow, u32::from(card.0));
+    ctx.guard(crate::guard::Site::AttackNow, card.0);
     if let Some(target) = pick_target(ctx, 1 - side) {
         do_attack(ctx, side, attacker, target);
         ctx.resolve_deaths();
@@ -582,9 +595,7 @@ pub fn attack_now(ctx: &mut Ctx, side: Side, attacker: EntityId) {
 /// Resolve one attack: Stealth drops, Rally and "whenever attacks" triggers fire, then both
 /// minions deal damage simultaneously (Cleave also hits the defender's neighbours).
 pub fn do_attack(ctx: &mut Ctx, side: Side, attacker: EntityId, defender: EntityId) {
-    let card = ctx
-        .minion(attacker)
-        .map_or(u32::MAX, |m| u32::from(m.card.0));
+    let card = ctx.minion(attacker).map_or(u32::MAX, |m| m.card.0);
     ctx.guard(crate::guard::Site::Attack, card);
     ctx.cs[side].attacks_made += 1;
     if let Some(m) = ctx.minion_mut(attacker) {
@@ -636,7 +647,13 @@ pub fn do_attack(ctx: &mut Ctx, side: Side, attacker: EntityId, defender: Entity
     ctx.defer_hits = true;
     let venom = ctx.minion(attacker).is_some_and(|m| m.has(Kw::VENOMOUS));
     ctx.keep_venom = cleave && venom;
-    let mut dealt = ctx.damage(attacker, defender, atk_a);
+    // Resilient: the attacked minion takes half damage, rounded up.
+    let to_defender = if ctx.minion(defender).is_some_and(|m| m.has(Kw::RESILIENT)) {
+        atk_a - atk_a / 2
+    } else {
+        atk_a
+    };
+    let mut dealt = ctx.damage(attacker, defender, to_defender);
     for n in splash {
         dealt = dealt.saturating_add(ctx.damage(attacker, n, atk_a));
     }

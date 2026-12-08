@@ -467,7 +467,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Tamuzo: after you summon a minion in combat, double (triple) its stats.
+        // Tamuzo: after you summon a minion in combat, double (triple) its stats, after the other
+        // "after you summon" effects of that summon (see `Ctx::multiply_after`).
         (
             "BG23_HERO_201_Buddy",
             Script {
@@ -478,9 +479,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     if !c.combat || *side != me.side || *eid == me.eid {
                         return;
                     }
-                    if let Some((a, h)) = c.minion(*eid).map(|m| (m.atk, m.hp)) {
-                        c.buff(*eid, a.saturating_mul(me.g()), h.saturating_mul(me.g()));
-                    }
+                    // The multiplication waits for the other listeners of this summon.
+                    c.multiply_after.push((*eid, me.g(), me.card));
                 }),
                 listens: ev::SUMMONED,
                 ..E
