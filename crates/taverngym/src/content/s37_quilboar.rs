@@ -71,7 +71,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             },
         ),
         // Tenacious Thorn-witch: Mission: once 8 spells are cast on this, your Blood Gems give
-        // an extra +2/+3 (+4/+6) this game.
+        // an extra +2/+2 (+4/+4) this game (37.2.2: was +2/+3).
         (
             "BG37_037",
             Script {
@@ -81,11 +81,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                     let before = c.minion(me.eid).map_or(0, |m| m.counter);
                     if before < 8 && c.counter_perm(me.side, me.eid, 1) >= 8 {
-                        gem_bonus(c, me.side, 2 * me.g(), 3 * me.g());
+                        gem_bonus(c, me.side, 2 * me.g(), 2 * me.g());
                     }
                 }),
                 listens: ev::SPELL_CAST,
-                shown: Some(|_, sh| vec![8, 2 * sh.g(), 3 * sh.g(), (8 - sh.counter()).max(0)]),
+                shown: Some(|_, sh| vec![8, 2 * sh.g(), 2 * sh.g(), (8 - sh.counter()).max(0)]),
                 ..E
             },
         ),
@@ -132,27 +132,27 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 on_event: Some(|c, me, e| {
                     if matches!(e, Event::KeywordGained { side, .. } if *side == me.side) {
-                        gems_on_all(c, me.side, 2 * me.g(), |_| true);
+                        let own = me.eid;
+                        gems_on_all(c, me.side, 2 * me.g(), move |m| m.eid != own);
                     }
                 }),
                 listens: ev::KEYWORD_GAINED,
                 ..E
             },
         ),
-        // Dauntless Adventurer: Battlecry: this plays 2 (4) Blood Gems on a friendly Quilboar,
-        // improved by the base for each different Bonus Keyword in your warband.
+        // Dauntless Adventurer (37.2.2): Activate (1): this plays 2 (4) Blood Gems on another
+        // friendly minion, improved by the base for each different Bonus Keyword in your
+        // warband.
         (
             "BG37_035",
             Script {
-                battlecry: Some(|c, me, t| {
-                    if t == 0 {
-                        return;
-                    }
+                activate: Some((1, TargetSpec::FriendlyOther, |c, me, t| {
                     let n = 2 * me.g() * (1 + distinct_bonus_keywords(c, me.side));
                     gems_on(c, me.side, t, n);
+                })),
+                shown: Some(|c, sh| {
+                    vec![1, 2 * sh.g() * (1 + distinct_bonus_keywords(c, sh.side))]
                 }),
-                battlecry_target: TargetSpec::FriendlyRace(Races::QUILBOAR),
-                shown: Some(|c, sh| vec![2 * sh.g() * (1 + distinct_bonus_keywords(c, sh.side))]),
                 ..E
             },
         ),
@@ -185,7 +185,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 end_of_turn: Some(|c, me| {
                     let k = c.minion(me.eid).map_or(0, |m| bonus_count(m.kw));
-                    gems_on_all(c, me.side, me.g() * (1 + k), |_| true);
+                    let own = me.eid;
+                    gems_on_all(c, me.side, me.g() * (1 + k), move |m| m.eid != own);
                 }),
                 ..E
             },

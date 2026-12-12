@@ -432,8 +432,8 @@ pub struct SideState {
     pub stored: std::collections::HashMap<EntityId, Vec<Minion>>,
     /// Full death snapshots only when Timewarped Radio Star can copy a dead killer.
     pub dead_copies: std::collections::HashMap<EntityId, Minion>,
-    /// Humming Bird / Goldrinn: stats your Beasts have for the rest of this combat (also
-    /// later summons, even after the source dies).
+    /// Humming Bird: Attack your minions (37.2.2; was Beasts) have for the rest of this
+    /// combat, also later summons, even after the source dies. `beast_hp_aura`: Beasts only.
     pub beast_atk_aura: i32,
     pub beast_hp_aura: i32,
 }
@@ -920,8 +920,14 @@ impl<'g> Ctx<'g> {
             }
         }
         let eid = m.eid;
-        let aura = if self.combat && m.is(Races::BEAST) {
-            (self.cs[side].beast_atk_aura, self.cs[side].beast_hp_aura)
+        // Humming Bird (37.2.2): every minion; the Health aura is for Beasts only.
+        let aura = if self.combat {
+            let hp = if m.is(Races::BEAST) {
+                self.cs[side].beast_hp_aura
+            } else {
+                0
+            };
+            (self.cs[side].beast_atk_aura, hp)
         } else {
             (0, 0)
         };
@@ -5149,18 +5155,18 @@ fn bonus_of(
         atk += 4 * g * (st.battlecries_triggered as i64);
         hp += 4 * g * (st.battlecries_triggered as i64);
     } else if normal == crate::cardid!("BG_TTN_401") {
-        // Ancestral Automaton (37.2): +3/+2 (+6/+4) per other Automaton summoned this game.
+        // Ancestral Automaton (37.2.2): +4/+2 (+8/+4) per other Automaton summoned this game.
         let n = (st.automatons_summoned as i64 - i64::from(m.counter > 0)).max(0);
-        atk += 3 * g * n;
+        atk += 4 * g * n;
         hp += 2 * g * n;
     } else if normal == crate::cardid!("BG37_007") {
         // Pain Promoter (37.2): +1/+2 (+2/+4) for each damage your hero has taken this game.
         atk += g * (st.hero_damage_taken as i64);
         hp += 2 * g * (st.hero_damage_taken as i64);
     } else if normal == crate::cardid!("BG37_Giant_523") {
-        // Timewarped Duke (37.2): +4/+4 (+8/+8) for each card discarded this game.
-        atk += 4 * g * (st.cards_discarded as i64);
-        hp += 4 * g * (st.cards_discarded as i64);
+        // Timewarped Duke (37.2.2): +3/+3 (+6/+6) for each card discarded this game.
+        atk += 3 * g * (st.cards_discarded as i64);
+        hp += 3 * g * (st.cards_discarded as i64);
     } else if normal == ids.boom_monster {
         // Dr. Boom's Monster: +2/+2 (+4/+4) for each time you've Magnetized this game.
         atk += 2 * g * (st.magnetized as i64);

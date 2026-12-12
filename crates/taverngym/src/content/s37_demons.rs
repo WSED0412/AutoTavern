@@ -83,13 +83,13 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Void Pup Trainer: Battlecry: minions in the Tavern from Tier 3 and below have +3/+3
-        // (+6/+6) this game.
+        // Void Pup Trainer: Battlecry: minions in the Tavern from Tier 3 and below have +5/+5
+        // (+10/+10) this game.
         (
             "BG35_152",
             Script {
                 battlecry: Some(|c, me, _| {
-                    let k = 3 * me.g();
+                    let k = 5 * me.g();
                     if let Some(p) = c.player(me.side) {
                         p.stats.tavern_low_atk = p.stats.tavern_low_atk.saturating_add(k);
                         p.stats.tavern_low_hp = p.stats.tavern_low_hp.saturating_add(k);
@@ -169,7 +169,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     1,
                     TargetSpec::FriendlyRaceOther(Races::DEMON),
                     |c, me, t| {
-                        c.buff(t, 0, 15 * me.g());
+                        c.buff(t, 0, 30 * me.g());
                         c.give_kw(t, Kw::RESILIENT);
                     },
                 )),

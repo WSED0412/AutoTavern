@@ -485,6 +485,6 @@ fn each_minion_summoned_onto_a_full_board_feeds_catacomb_crasher() {
     g.with_recruit(0, |c| c.summon_card(0, 0, cid("BG_ICC_026t"), 2));
     let after = stats(&g, 0);
     for (b, a) in before.iter().zip(&after) {
-        assert_eq!((a.0, a.1), (b.0 + 4, b.1 + 4));
+        assert_eq!((a.0, a.1), (b.0 + 6, b.1 + 4)); // 37.2.2: +3/+2 per excess minion
     }
 }

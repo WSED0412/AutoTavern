@@ -50,25 +50,26 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Greymist Infiltrator: Mission: once this takes 20 damage, get 1 (2) Big Brann
+        // Greymist Infiltrator (37.2.2): Mission: once this deals 15 damage, get 1 (2) Big Brann
         // Play(s).
         (
             "BG37_863",
             Script {
                 on_event: Some(|c, me, e| {
-                    let Event::Damaged { eid, amount, .. } = e else {
+                    // 37.2.2: counts the damage it deals (was: takes).
+                    let Event::Damaged { amount, source, .. } = e else {
                         return;
                     };
-                    if *eid != me.eid || *amount <= 0 {
+                    if *source != me.eid || *amount <= 0 {
                         return;
                     }
                     let before = c.minion(me.eid).map_or(0, |m| m.counter);
-                    if before < 20 && c.counter_perm(me.side, me.eid, *amount) >= 20 {
+                    if before < 15 && c.counter_perm(me.side, me.eid, *amount) >= 15 {
                         give_n(c, me.side, BIG_BRANN_PLAY, me.g() as usize);
                     }
                 }),
                 listens: ev::DAMAGED,
-                shown: Some(|_, sh| vec![20, (20 - sh.counter()).max(0)]),
+                shown: Some(|_, sh| vec![15, (15 - sh.counter()).max(0)]),
                 ..E
             },
         ),
@@ -220,7 +221,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG37_Giant_805",
             Script {
-                activate: Some((1, TargetSpec::None, |c, me, _| {
+                activate: Some((2, TargetSpec::None, |c, me, _| {
                     let tier = c.tier(me.side);
                     for _ in 0..me.g() {
                         c.discover_spell(me.side, me.card, 3, |d| d.tier <= tier);

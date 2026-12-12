@@ -335,7 +335,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                             n += 1;
                         }
                     }
-                    let k = 5 * me.g() * n;
+                    let k = 3 * me.g() * n;
                     if k > 0 {
                         for e in c.friendly(me.side) {
                             c.buff(e, k, k);
@@ -351,11 +351,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG37_Giant_528",
             Script {
                 deathrattle: Some(|c, me| {
-                    let k = 4 * me.g() * (1 + discarded(c, me.side));
+                    let k = 3 * me.g() * (1 + discarded(c, me.side));
                     buff_deity(c, me.side, k, k);
                 }),
                 shown: Some(|c, sh| {
-                    let k = 4 * sh.g() * (1 + discarded(c, sh.side));
+                    let k = 3 * sh.g() * (1 + discarded(c, sh.side));
                     vec![k, k]
                 }),
                 ..E
@@ -390,13 +390,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG37_Giant_531",
             Script {
                 deathrattle: Some(|c, me| {
-                    let (a, h) = c.deathrattle_stats(me.side, me.eid).unwrap_or((0, 0));
-                    buff_deity(
-                        c,
-                        me.side,
-                        a.saturating_mul(me.g()),
-                        h.saturating_mul(me.g()),
-                    );
+                    // 37.2.2: only the maximum Attack.
+                    let (a, _) = c.deathrattle_stats(me.side, me.eid).unwrap_or((0, 0));
+                    buff_deity(c, me.side, a.saturating_mul(me.g()), 0);
                 }),
                 ..E
             },

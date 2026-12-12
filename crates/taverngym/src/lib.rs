@@ -47,7 +47,7 @@ pub use env::SoloEnv;
 /// Simulator library version.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Hearthstone client build the simulator replicates.
-pub const GAME_VERSION: &str = "37.2.0.258741";
+pub const GAME_VERSION: &str = "37.2.2.260263";
 /// Server-side rule overlay applied on top of the client data.
 pub const SERVER_RULES_VERSION: &str = "37.2";
 
@@ -57,7 +57,7 @@ mod tests {
 
     #[test]
     fn versions() {
-        assert_eq!(GAME_VERSION, "37.2.0.258741");
+        assert_eq!(GAME_VERSION, "37.2.2.260263");
         assert_eq!(SERVER_RULES_VERSION, "37.2");
         assert!(!VERSION.is_empty());
     }
