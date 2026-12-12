@@ -23,9 +23,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = Path(os.environ.get("TAVERNGYM_BUNDLE", ROOT / "content_pack"))
 OUT = ROOT / "crates" / "taverngym" / "data" / "cards.json"
-# Patch overlays (37.0.2, the 37.0.3 server hotfix, then 37.2) on top of the read-only
+# Patch overlays (37.0.2, the 37.0.3 server hotfix, 37.2, then 37.2.2) on top of the read-only
 # 253216 / 36.6.1 resource pack, applied in order.
-OVERLAYS = [ROOT / "tools" / "overlays" / f"{v}.json" for v in ("37.0.2", "37.0.3", "37.2")]
+OVERLAYS = [ROOT / "tools" / "overlays" / f"{v}.json" for v in ("37.0.2", "37.0.3", "37.2", "37.2.2")]
 
 KINDS = {
     "minion": "minion",

@@ -207,16 +207,16 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG37_318",
             Script {
                 end_of_turn: Some(|c, me| {
-                    let k = 3 * (me.g() + c.minion(me.eid).map_or(0, |m| m.counter));
+                    let k = me.g() + c.minion(me.eid).map_or(0, |m| m.counter);
                     for (t, _) in one_minion_per_type(c, me.side, |_| true) {
-                        c.buff(t, k, k);
+                        c.buff(t, 4 * k, 3 * k);
                     }
                     c.counter_perm(me.side, me.eid, me.g());
                 }),
                 flags: flag::IMPROVES,
                 shown: Some(|_, sh| {
-                    let k = 3 * sh.g().saturating_add(sh.counter());
-                    vec![k, k]
+                    let k = sh.g().saturating_add(sh.counter());
+                    vec![4 * k, 3 * k]
                 }),
                 ..E
             },
@@ -308,7 +308,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG37_Giant_891",
             Script {
-                activate: Some((2, TargetSpec::None, |c, me, _| {
+                activate: Some((3, TargetSpec::None, |c, me, _| {
                     let mut ms: Vec<(EntityId, i32, i32)> = c.boards[me.side]
                         .iter()
                         .filter(|m| m.alive())
@@ -382,7 +382,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG37_Giant_899",
             Script {
-                activate: Some((4, TargetSpec::None, |c, me, _| {
+                activate: Some((2, TargetSpec::None, |c, me, _| {
                     for _ in 0..me.g() {
                         let cards = timewarp::discover_minions(c, me.side, false, 2, 3);
                         let options: Vec<Item> = cards

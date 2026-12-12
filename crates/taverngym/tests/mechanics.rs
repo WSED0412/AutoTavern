@@ -669,7 +669,10 @@ fn pool_tag_rule_excludes_rot_hide_gnoll_by_default() {
         .iter()
         .filter(|c| c.pools.minion && c.pool_tag <= 1)
         .count();
-    assert_eq!(eligible, 243, "244 candidates (37.2) minus Rot Hide Gnoll");
+    assert_eq!(
+        eligible, 245,
+        "246 candidates (37.2.2) minus Rot Hide Gnoll"
+    );
     let excl = RulesConfig {
         excluded_cards: vec!["BG25_001".into()],
         ..RulesConfig::default()
@@ -981,14 +984,14 @@ fn this_game_refresh_effects_stack_and_fire_on_refresh() {
     let before_draw = g.players[0].shop.len();
     g.apply(0, Action::Refresh).unwrap();
     assert_eq!(g.players[0].shop.len(), before_draw);
-    // Fresh tavern: base stats + 2 x (+4/+4) = +16 over the card base stats.
+    // Fresh tavern: base stats + 2 x (+6/+6) = +24 over the card base stats.
     let base: i32 = g.players[0]
         .shop
         .iter()
         .filter_map(|s| s.item.as_minion())
         .map(|m| db().get(m.card).atk + db().get(m.card).hp)
         .sum();
-    assert_eq!(tavern_stat_sum(&g, 0) - base, 16);
+    assert_eq!(tavern_stat_sum(&g, 0) - base, 24);
 }
 
 #[test]
@@ -1863,9 +1866,9 @@ fn treasure_parrot_counts_damage_across_combats() {
     let mut g = game(123);
     set_board(&mut g, 0, &["BG36_763"]); // 5/5
     set_board(&mut g, 1, &["BG36_345"]); // 3/3
-    g.players[0].board[0].counter = 33;
+    g.players[0].board[0].counter = 28; // 37.2.2: 30 damage
     g.simulate_combat(0, Some(1), None);
-    assert!(g.players[0].board[0].counter >= 35);
+    assert!(g.players[0].board[0].counter >= 30);
     assert!(hand_ids(&g, 0).contains(&"BG28_830".to_string()));
 }
 
@@ -1874,7 +1877,7 @@ fn lurking_leviathan_improves_permanently() {
     let mut g = game(124);
     g.cfg.triple_copies = 99;
     set_board(&mut g, 0, &["BG35_602"]);
-    for (k, expect) in [(0, 4 + 2), (1, 4 + 4)] {
+    for (k, expect) in [(0, 4 + 3), (1, 4 + 6)] {
         give(&mut g, 0, "BG26_800"); // Manasaber 4/1 Beast
         play_last(&mut g, 0);
         assert_eq!(g.players[0].board[k + 1].atk, expect);
@@ -1994,7 +1997,7 @@ fn wildfire_deals_excess_damage() {
         taverngym::combat::do_attack(&mut ctx, 0, att, def);
         let hurt = ctx.boards[1]
             .iter()
-            .filter(|m| m.atk == 3 && m.hp < 8) // Lurking Leviathan is 3/8 since 37.2 (3/9 before)
+            .filter(|m| m.atk == 3 && m.hp < 9) // Lurking Leviathan is 3/9 since 37.2.2
             .count();
         let excess = if golden == "BGS_126" { 6 - 1 } else { 12 - 1 };
         assert_eq!(hurt, hit);
@@ -2002,7 +2005,7 @@ fn wildfire_deals_excess_damage() {
             ctx.boards[1]
                 .iter()
                 .filter(|m| m.atk == 3)
-                .all(|m| m.hp == 8 || m.hp == 8 - excess)
+                .all(|m| m.hp == 9 || m.hp == 9 - excess)
         );
     }
 }
@@ -2340,7 +2343,7 @@ fn devolitionist_hits_highest_health_after_attacking() {
     taverngym::combat::do_attack(&mut ctx, 0, att, def);
     assert_eq!(
         ctx.boards[1][1].hp,
-        8 - 4, // Lurking Leviathan is 3/8 since 37.2 (3/9 before)
+        9 - 4, // Lurking Leviathan is 3/9 since 37.2.2
         "Leviathan (highest Health) took 4"
     );
 }
@@ -2406,7 +2409,7 @@ fn stone_age_slab_and_beatboxer() {
         g.apply(0, Action::Buy(slot)).unwrap();
         let m = g.players[0].hand.last().unwrap().item.as_minion().unwrap();
         if k == 0 {
-            assert_eq!((m.atk, m.hp), ((a + 20) * 2, (h + 20) * 2));
+            assert_eq!((m.atk, m.hp), ((a + 30) * 2, (h + 30) * 2));
         } else {
             assert_eq!((m.atk, m.hp), (a, h), "only the next minion");
         }
@@ -3741,7 +3744,7 @@ fn stat_and_aura_trinkets() {
     let mut g = game(431);
     set_board(&mut g, 0, &["BG34_690", "BG36_345"]);
     buy_trinket(&mut g, 0, "BG30_MagicItem_989t");
-    assert_eq!(g.players[0].board[0].atk, 4 + 20);
+    assert_eq!(g.players[0].board[0].atk, 6 + 20); // Plaguerunner 6/3 since 37.2.2
     assert_eq!(g.players[0].board[1].atk, 3);
     // Multilayered Shield: +1/+2 per different type plus the base.
     let mut g = game(432);
@@ -3761,11 +3764,11 @@ fn stat_and_aura_trinkets() {
     // Training Certificate: SoC doubles the two lowest-Attack minions.
     let mut g = game(434);
     buy_trinket(&mut g, 0, "BG30_MagicItem_962");
-    set_board(&mut g, 0, &["BG26_174", "BG36_345", "BG35_602"]); // 4/2, 3/3, 3/8 (Leviathan, 37.2)
+    set_board(&mut g, 0, &["BG26_174", "BG36_345", "BG35_602"]); // 4/2, 3/3, 3/9 (Leviathan, 37.2.2)
     let mut c = combat_ctx(&mut g);
     c.run_player_hook(0, |s| s.start_of_combat, "soc");
     let stats: Vec<(i32, i32)> = c.boards[0].iter().map(|m| (m.atk, m.hp)).collect();
-    assert_eq!(stats, vec![(4, 2), (6, 6), (6, 16)]);
+    assert_eq!(stats, vec![(4, 2), (6, 6), (6, 18)]);
 }
 
 #[test]
@@ -4129,11 +4132,11 @@ fn remaining_dark_gifts_and_stages() {
     g.apply(0, Action::EndTurn).unwrap();
     assert_eq!(
         (g.players[0].board[0].atk, g.players[0].board[0].hp),
-        (3 + 2, 8 + 3)
+        (3 + 2, 9 + 3)
     );
     end_turn_all(&mut g);
     let b = &g.players[0].board[0];
-    assert_eq!((b.atk, b.max_hp), (3 + 4, 8 + 6), "EOT, then SoT again");
+    assert_eq!((b.atk, b.max_hp), (3 + 4, 9 + 6), "EOT, then SoT again");
     // Polarization: a random Mech is Magnetized at the end of the turn.
     let mut g = (481..600)
         .map(game)
@@ -4174,7 +4177,7 @@ fn remaining_dark_gifts_and_stages() {
     drop(c);
     assert_eq!(
         (g.players[0].board[0].atk, g.players[0].board[0].hp),
-        (3 + 2, 8 + 2)
+        (3 + 2, 9 + 2)
     );
 }
 
@@ -4266,7 +4269,7 @@ fn dark_gift_compatibility() {
     });
     g.apply(0, Action::Choose(0)).unwrap();
     let h = g.players[0].hand[0].item.as_minion().unwrap();
-    assert_eq!((h.atk, h.hp), (3 + 5, 8 + 5)); // Lurking Leviathan is 3/8 since 37.2 (3/9 before)
+    assert_eq!((h.atk, h.hp), (3 + 5, 9 + 5)); // Lurking Leviathan is 3/9 since 37.2.2
 }
 
 #[test]
@@ -4398,7 +4401,7 @@ fn m7_stacked_refresh_buffs_hit_one_minion() {
         .map(|m| m.atk - db().get(m.card).atk)
         .filter(|x| *x > 0)
         .collect();
-    assert_eq!(gains, vec![18]);
+    assert_eq!(gains, vec![20]);
 }
 
 #[test]
@@ -4418,7 +4421,7 @@ fn m8_copies_keep_the_minion_as_it_is() {
         .filter_map(|h| h.item.as_minion())
         .map(|m| (m.atk, m.hp))
         .collect();
-    assert_eq!(stats, vec![(8, 13), (8, 13)], "Double Vision: a full copy");
+    assert_eq!(stats, vec![(8, 14), (8, 14)], "Double Vision: a full copy");
 }
 
 #[test]
@@ -5535,7 +5538,7 @@ fn upgrades_are_not_tavern_spells() {
 
 #[test]
 fn goldrinn_and_holy_vanguard_in_combat() {
-    // BGS_018: Beasts summoned after Goldrinn's Deathrattle still get +5/+5 (37.2).
+    // BGS_018: Beasts summoned after Goldrinn's Deathrattle still get +6/+6 (37.2.2).
     let mut g = game(794);
     set_board(&mut g, 0, &["BGS_018"]);
     let mut c = combat_ctx(&mut g);
@@ -5544,7 +5547,7 @@ fn goldrinn_and_holy_vanguard_in_combat() {
     c.resolve_deaths();
     let late = c.new_minion(0, cid("BG36_200"));
     let e = c.summon(0, 0, late).unwrap();
-    assert_eq!((c.minion(e).unwrap().atk, c.minion(e).unwrap().hp), (6, 9));
+    assert_eq!((c.minion(e).unwrap().atk, c.minion(e).unwrap().hp), (7, 10));
     drop(c);
     // A Holy Vanguard summoned mid-combat at <= 15 Health gets +30/+30 once.
     let mut g = game(795);
@@ -6103,7 +6106,7 @@ fn hotfix_36_6_2_tiers_and_texts() {
         assert_eq!(db().get(cid(id)).tier, tier, "{id}");
     }
     assert!(db().get(cid("BG36_110")).text.contains("+2/+1"));
-    assert!(db().get(cid("BG36_109")).text.contains("+4/+5"));
+    assert!(db().get(cid("BG36_109")).text.contains("+5/+5"));
     assert!(db().get(cid("BG36_108_G")).text.contains("+2/+4"));
 }
 
@@ -10132,12 +10135,12 @@ fn cast_a_spell_on_this_means_a_spell_you_aimed_at_it() {
     g.apply(0, Action::Activate(1)).unwrap();
     assert_eq!(g.players[0].board[0].gems, 4, "the Gems did land on it");
     assert_eq!(tavern(&g), (0, 0), "but nobody aimed them");
-    // A Blood Gem played from hand on it: +1/+1 for the Tavern (37.2).
+    // A Blood Gem played from hand on it: +1/+2 for the Tavern (37.2.2).
     cast_on(&mut g, 0, 0);
-    assert_eq!(tavern(&g), (1, 1));
+    assert_eq!(tavern(&g), (1, 2));
     // Aimed at another minion: nothing.
     cast_on(&mut g, 0, 1);
-    assert_eq!(tavern(&g), (1, 1));
+    assert_eq!(tavern(&g), (1, 2));
     // Balinda casts the aimed spell twice: two triggers.
     let mut g = game(9996);
     g.cfg.triple_copies = 99;
@@ -10145,7 +10148,7 @@ fn cast_a_spell_on_this_means_a_spell_you_aimed_at_it() {
     set_board(&mut g, 0, &["BG36_762", "BG35_883"]);
     give(&mut g, 0, "BG20_GEM");
     cast_on(&mut g, 0, 0);
-    assert_eq!(tavern(&g), (2, 2));
+    assert_eq!(tavern(&g), (2, 4));
     // Gatekeeper Amalgam has the same words: effect-made casts do not make it cast Tea Set.
     let mut g = game(9997);
     g.cfg.triple_copies = 99;
@@ -10237,7 +10240,7 @@ fn ashen_corruptor_bonus_stays_in_the_tavern_for_the_turn() {
             let t = temps(&g);
             assert!(!t.is_empty());
             assert!(
-                t.iter().all(|x| *x == (n * k / 2, n * k)),
+                t.iter().all(|x| *x == (n * k / 2, n * k / 2)),
                 "{corruptor} {t:?}"
             );
             assert_eq!((g.players[0].health, g.players[0].armor), life);
@@ -10248,7 +10251,7 @@ fn ashen_corruptor_bonus_stays_in_the_tavern_for_the_turn() {
         g.apply(0, Action::Refresh).unwrap();
         assert_eq!(g.players[0].gold, 0);
         let t = temps(&g);
-        assert!(!t.is_empty() && t.iter().all(|x| *x == (k, 2 * k)), "{t:?}");
+        assert!(!t.is_empty() && t.iter().all(|x| *x == (k, k)), "{t:?}");
         // "This turn": gone from the frozen minions and from new ones next turn.
         g.apply(0, Action::Freeze).unwrap();
         end_turn_all(&mut g);
@@ -10383,7 +10386,11 @@ fn refresh_buffs_of_every_kind_land_on_one_minion() {
                 .filter(|x| *x != (0, 0))
                 .collect();
             gains.sort();
-            assert_eq!(gains, vec![(9 + 4 + 4 + 10, 9 + 4 + 4 + 10)], "seed {seed}");
+            assert_eq!(
+                gains,
+                vec![(10 + 6 + 6 + 10, 10 + 6 + 6 + 10)],
+                "seed {seed}"
+            );
         }
     }
 }

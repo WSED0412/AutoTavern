@@ -85,15 +85,15 @@ pub fn excess_summon(c: &mut Ctx, side: Side, m: &Minion) {
                 .max_by_key(|x| x.hp)
                 .map(|x| x.eid);
             if let Some(t) = best {
-                c.buff(t, 10 * g, 10 * g);
+                c.buff(t, 12 * g, 12 * g);
             }
         } else if card == abom {
             if undead {
-                c.buff_perm(side, eid, 6 * g, 6 * g);
+                c.buff_perm(side, eid, 9 * g, 9 * g);
             }
         } else {
             for t in c.friendly(side) {
-                c.buff_perm(side, t, 2 * g, 2 * g);
+                c.buff_perm(side, t, 3 * g, 2 * g);
             }
         }
     }
@@ -101,7 +101,7 @@ pub fn excess_summon(c: &mut Ctx, side: Side, m: &Minion) {
 
 pub fn scripts() -> Vec<(&'static str, Script)> {
     vec![
-        // Unholy Ritual: give an Undead "Deathrattle: Summon two 1/1 Skeletons."
+        // Unholy Ritual (37.2.2): give an Undead "Deathrattle: Summon one 1/1 Skeleton."
         (
             UNHOLY_RITUAL,
             Script {
@@ -111,7 +111,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                 }),
                 spell_target: TargetSpec::FriendlyRace(Races::UNDEAD),
-                deathrattle: Some(|c, me| summon_n(c, me, SKELETON, 2, false)),
+                deathrattle: Some(|c, me| summon_n(c, me, SKELETON, 1, false)),
                 ..E
             },
         ),
@@ -142,12 +142,12 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         return;
                     }
                     let before = c.minion(me.eid).map_or(0, |m| m.counter);
-                    if before < 18 && c.counter_perm(me.side, me.eid, 1) >= 18 {
+                    if before < 15 && c.counter_perm(me.side, me.eid, 1) >= 15 {
                         undead_atk(c, me.side, 10 * me.g());
                     }
                 }),
                 listens: ev::DIED,
-                shown: Some(|_, sh| vec![18, 10 * sh.g(), (18 - sh.counter()).max(0)]),
+                shown: Some(|_, sh| vec![15, 10 * sh.g(), (15 - sh.counter()).max(0)]),
                 ..E
             },
         ),
@@ -217,7 +217,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         && *eid != me.eid
                         && c.minion(*eid).is_some_and(|m| m.is(Races::UNDEAD))
                     {
-                        c.buff_perm(me.side, me.eid, 2 * me.g(), 2 * me.g());
+                        c.buff_perm(me.side, me.eid, 3 * me.g(), 3 * me.g());
                     }
                 }),
                 listens: ev::SUMMONED,
@@ -242,7 +242,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         && *side == me.side
                         && db().get(*card).mech.has(Mech::DEATHRATTLE)
                     {
-                        undead_atk(c, me.side, 2 * me.g());
+                        undead_atk(c, me.side, 3 * me.g());
                     }
                 }),
                 listens: ev::DIED,

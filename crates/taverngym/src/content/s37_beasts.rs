@@ -226,8 +226,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG37_323",
             Script {
-                avenge: Some((4, 4, |c, me| {
-                    add_spell_extra(c, me.side, me.g(), 2 * me.g())
+                avenge: Some((3, 3, |c, me| {
+                    add_spell_extra(c, me.side, 2 * me.g(), me.g())
                 })),
                 ..E
             },
@@ -238,7 +238,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             LOTI,
             Script {
                 on_event: Some(|c, me, e| {
-                    damage_mission(c, me, e, 60, |c, me| {
+                    damage_mission(c, me, e, 40, |c, me| {
                         for _ in 0..me.g() {
                             if let Some(x) = c.random_minion(|d| d.tier == 7) {
                                 c.give_card(me.side, x);
@@ -247,8 +247,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     })
                 }),
                 listens: ev::DAMAGED,
-                on_merge: Some(merge_mission::<60>),
-                shown: Some(|_, sh| vec![60, 7, (60 - sh.counter()).max(0)]),
+                on_merge: Some(merge_mission::<40>),
+                shown: Some(|_, sh| vec![40, 7, (40 - sh.counter()).max(0)]),
                 ..E
             },
         ),
@@ -259,14 +259,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 on_event: Some(|c, me, e| {
                     if aimed_at_me(c, me, e) {
-                        beasts_this_game(c, me.side, 2 * me.g(), 2 * me.g());
+                        beasts_this_game(c, me.side, 3 * me.g(), 3 * me.g());
                     }
                 }),
                 listens: ev::SPELL_CAST,
                 ..E
             },
         ),
-        // Goldrinn's Blessing: your Beasts have +1/+1 this game (plus Tavern spell extras).
+        // Goldrinn's Blessing (37.2.2): your Beasts have +2/+2 this game (plus Tavern spell extras).
         (
             BLESSING,
             Script {
@@ -276,7 +276,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     } else {
                         (0, 0)
                     };
-                    beasts_this_game(c, me.side, 1 + ea, 1 + eh);
+                    beasts_this_game(c, me.side, 2 + ea, 2 + eh);
                 }),
                 ..E
             },
@@ -329,26 +329,16 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Cage Gnawer: whenever another friendly Beast attacks, cast Goldrinn's
-        // Blessing (golden: twice).
+        // Timewarped Cage Gnawer (37.2.2): Avenge (3): cast Goldrinn's Blessing (golden:
+        // twice). Was: whenever another friendly Beast attacks.
         (
             "BG37_Giant_303",
             Script {
-                on_event: Some(|c, me, e| {
-                    let Event::Attacks { side, attacker, .. } = e else {
-                        return;
-                    };
-                    if *side != me.side
-                        || *attacker == me.eid
-                        || !c.minion(*attacker).is_some_and(|m| m.is(Races::BEAST))
-                    {
-                        return;
-                    }
+                avenge: Some((3, 3, |c, me| {
                     for _ in 0..me.g() {
                         c.cast_spell(me.side, cid(BLESSING), 0, 0, 0);
                     }
-                }),
-                listens: ev::ATTACKS,
+                })),
                 ..E
             },
         ),
@@ -393,7 +383,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         && *side == me.side
                         && db().get(*card).mech.has(Mech::DEATHRATTLE)
                     {
-                        add_spell_extra(c, me.side, me.g(), 0);
+                        add_spell_extra(c, me.side, 2 * me.g(), 0);
                     }
                 }),
                 listens: ev::DIED,

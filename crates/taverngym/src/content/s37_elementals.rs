@@ -154,7 +154,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 end_of_turn: Some(|c, me| {
                     let times = me.g() * (1 + distinct_bonus_keywords(c, me.side));
                     for _ in 0..times {
-                        buff_elementals(c, me.side, 3, 3);
+                        buff_elementals(c, me.side, 4, 3);
                     }
                 }),
                 ..E
@@ -177,16 +177,16 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     let n = c
                         .player_ref(me.side)
                         .map_or(0, |p| p.stats.elementals_played);
-                    let k = 2 * (1 + n);
+                    let k = 1 + n;
                     for _ in 0..me.g() {
-                        buff_elementals(c, me.side, k, k);
+                        buff_elementals(c, me.side, 3 * k, 2 * k);
                     }
                 }),
                 shown: Some(|c, sh| {
                     let n = c
                         .player_ref(sh.side)
                         .map_or(0, |p| p.stats.elementals_played);
-                    vec![2 * (1 + n), 2 * (1 + n)]
+                    vec![3 * (1 + n), 2 * (1 + n)]
                 }),
                 ..E
             },

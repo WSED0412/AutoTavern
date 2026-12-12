@@ -41,7 +41,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Ambitious Cannoneer: Mission: end your turn with this at 7 Attack or higher to
+        // Ambitious Cannoneer: Mission: end your turn with this at 6 Attack or higher to
         // increase your maximum Gold by 1 (2). Counter 1 = done.
         (
             "BG37_314",
@@ -50,7 +50,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     let Some((atk, done)) = c.minion(me.eid).map(|m| (m.atk, m.counter)) else {
                         return;
                     };
-                    if done == 0 && atk >= 7 {
+                    if done == 0 && atk >= 6 {
                         c.counter_perm(me.side, me.eid, 1);
                         c.add_max_gold(me.side, me.g());
                     }
@@ -111,7 +111,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             },
         ),
         // Freedom Fighter: whenever you buy a card that costs (2) or less, give your Pirates
-        // +4/+4 (golden: twice). "Costs" = the Gold paid.
+        // +5/+5 (golden: twice). "Costs" = the Gold paid.
         (
             "BG37_033",
             Script {
@@ -120,7 +120,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         && *side == me.side
                         && *price <= 2
                     {
-                        let k = 4 * me.g();
+                        let k = 5 * me.g();
                         buff_pirates(c, me.side, k, k, 0);
                     }
                 }),

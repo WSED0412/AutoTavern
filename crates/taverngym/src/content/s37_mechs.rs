@@ -64,13 +64,13 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         // Ancestral Automaton: +3/+2 (+6/+4) per other Automaton summoned this game:
         // `engine::bonus_of`.
         (AUTOMATON, E),
-        // Sanctify: give your minions with Divine Shield +6 Attack.
+        // Sanctify (37.2.2): give your minions with Divine Shield +4/+2.
         (
             SANCTIFY,
             Script {
                 spell: Some(|c, me, _| {
                     for t in c.friendly_where(me.side, |m| m.has(Kw::DIVINE_SHIELD)) {
-                        c.spell_buff(me, t, 6, 0);
+                        c.spell_buff(me, t, 4, 2);
                     }
                 }),
                 ..E
@@ -300,7 +300,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     if shield_lost(me, e).is_some()
                         && let Some(p) = c.player(me.side)
                     {
-                        p.stats.spell_atk = p.stats.spell_atk.saturating_add(me.g());
+                        p.stats.spell_atk = p.stats.spell_atk.saturating_add(2 * me.g());
                     }
                 }),
                 listens: ev::SHIELD_LOST,
@@ -350,8 +350,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         return;
                     };
                     let kws = super::demons::bonus_keywords(kw);
-                    for _ in 0..me.g() {
-                        let mut m = c.new_minion(me.side, cid(SATELLITE));
+                    // 37.2.2: 2 Satellites (golden: 2 Golden ones).
+                    let sat = if me.golden {
+                        db().golden_of(cid(SATELLITE))
+                    } else {
+                        cid(SATELLITE)
+                    };
+                    for _ in 0..2 {
+                        let mut m = c.new_minion(me.side, sat);
                         m.set_stats(a, h);
                         for k in Kw::BONUS {
                             if kws.has(k) {

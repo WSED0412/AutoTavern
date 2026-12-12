@@ -60,21 +60,21 @@ fn nomi_buffs_the_tavern_this_game() {
     assert!(!before.is_empty());
     give(&mut g, 0, &elemental.id);
     play_last(&mut g, 0);
-    // Normal +5/+5, golden +10/+10 (37.2).
+    // Normal +6/+6, golden +12/+12 (37.2.2).
     let after: Vec<(i32, i32)> = g.players[0]
         .shop
         .iter()
         .filter_map(|s| s.item.as_minion().map(|m| (m.atk, m.hp)))
         .collect();
     for (b, a) in before.iter().zip(&after) {
-        assert_eq!((a.0 - b.0, a.1 - b.1), (15, 15));
+        assert_eq!((a.0 - b.0, a.1 - b.1), (18, 18));
     }
-    assert_eq!(g.players[0].stats.tavern_atk, 15);
-    assert_eq!(g.players[0].stats.tavern_hp, 15);
+    assert_eq!(g.players[0].stats.tavern_atk, 18);
+    assert_eq!(g.players[0].stats.tavern_hp, 18);
     // A non-Elemental does nothing.
     give(&mut g, 0, JAZZER);
     play_last(&mut g, 0);
-    assert_eq!(g.players[0].stats.tavern_atk, 15);
+    assert_eq!(g.players[0].stats.tavern_atk, 18);
 }
 
 #[test]
@@ -157,7 +157,7 @@ fn piper_and_gemsplitter_improve_blood_gem_attack() {
         for _ in 0..5 {
             c.damage(0, piper, 1);
         }
-        assert_eq!(c.minion(piper).unwrap().hp, 3);
+        assert_eq!(c.minion(piper).unwrap().hp, 5);
     }
     assert_eq!(g.players[0].stats.gem_atk, 3);
     assert_eq!(g.players[0].stats.gem_hp, 0);
@@ -171,7 +171,7 @@ fn piper_and_gemsplitter_improve_blood_gem_attack() {
     // The bonus shows on the next Blood Gem.
     give(&mut g, 0, GEM);
     cast_on(&mut g, 0, 0);
-    assert_eq!(stats(&g, 0)[0], (2 + 7, 8 + 1));
+    assert_eq!(stats(&g, 0)[0], (2 + 7, 10 + 1));
 }
 
 #[test]
@@ -186,7 +186,7 @@ fn bonker_rally_plays_permanent_gems_on_the_others() {
         assert_eq!(c.minion(bonker).unwrap().atk, 7);
     }
     // Two permanent Blood Gems on the other minion, none on Bonker.
-    assert_eq!(stats(&g, 0), vec![(7, 14), (7, 5)]);
+    assert_eq!(stats(&g, 0), vec![(7, 14), (8, 5)]); // Jazzer is 6/3 since 37.2.2
     assert_eq!(g.players[0].board[1].gems, 2);
 }
 
@@ -241,9 +241,9 @@ fn geomancer_and_jazzer_improve_blood_gems() {
         }
     }
     assert_eq!(hand_cards(&g, 0), vec![cid(GEM)]);
-    // Jazzers: 4 x +2 Health and +4 from the golden; Geomancer: +1/+1.
+    // Jazzers: 4 x +3 Health and +6 from the golden; Geomancer: +1/+1.
     assert_eq!(g.players[0].stats.gem_atk, 1);
-    assert_eq!(g.players[0].stats.gem_hp, 12 + 1);
+    assert_eq!(g.players[0].stats.gem_hp, 18 + 1);
 }
 
 #[test]
@@ -255,7 +255,7 @@ fn lil_quilboar_gems_your_quilboar() {
     c.destroy(lil);
     c.resolve_deaths();
     let m = c.minion(piper).unwrap();
-    assert_eq!((m.atk, m.hp, m.gems), (5, 11, 3));
+    assert_eq!((m.atk, m.hp, m.gems), (5, 13, 3)); // Piper 2/10 since 37.2.2
     // Timewarped Nalaa is a 13/13 of every type since 37.2: a Quilboar too.
     let m = c.minion(nalaa).unwrap();
     assert_eq!((m.atk, m.hp, m.gems), (16, 16, 3));
@@ -347,7 +347,7 @@ fn traveler_gets_a_minor_timewarp_card() {
         for (i, j) in jazzers.iter().enumerate() {
             c.destroy(*j);
             c.resolve_deaths();
-            assert_eq!(c.g.players[0].hand.len(), usize::from(i == 3));
+            assert_eq!(c.g.players[0].hand.len(), usize::from(i >= 2));
         }
     }
     let hand = hand_cards(&g, 0);
@@ -458,15 +458,15 @@ fn bloodbinder_gives_gems_and_bandit_discards_one() {
     for h in &g.players[0].hand {
         assert!(matches!(h.item, Item::Spell { card, data: 4 } if card == cid(GEM)));
     }
-    // The Bandit discards the chosen card and plays 4 Blood Gems on each minion.
+    // The Bandit discards the chosen card and plays 3 Blood Gems on each minion (37.2.2).
     g.apply(0, Action::Activate(1)).unwrap();
     g.apply(0, Action::Choose(0)).unwrap();
     assert_eq!(g.players[0].hand.len(), 4);
     assert_eq!(g.players[0].stats.cards_discarded, 1);
-    assert_eq!(stats(&g, 0), vec![(16, 12), (11, 17)]);
+    assert_eq!(stats(&g, 0), vec![(15, 11), (11, 17)]); // 37.2.2: 3 Blood Gems
     // The marked gems are still Blood Gems when played.
     cast_on(&mut g, 0, 0);
-    assert_eq!(stats(&g, 0)[0], (17, 13));
+    assert_eq!(stats(&g, 0)[0], (16, 12));
 
     // Nothing in hand: the Bandit can't be Activated.
     let mut g = game(15);

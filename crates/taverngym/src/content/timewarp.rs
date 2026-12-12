@@ -27,6 +27,29 @@ pub fn is_power(d: &CardDef) -> bool {
     d.id.starts_with("BG34_HeroPowerSpell_") || d.id.starts_with("BG37_HeroPowerSpell_")
 }
 
+/// 37.2.2 bans: Voone, Reno, Zerek, Eternus, Morchie, Sylvanas Windrunner.
+const HEROES_A: [&str; 6] = [
+    "BG26_HERO_104",
+    "TB_BaconShop_HERO_41",
+    "BG31_HERO_005",
+    "BG37_HERO_301",
+    "BG34_HERO_004",
+    "BG23_HERO_306",
+];
+/// 37.2.2 (Future Fighter): Voone, Reno, Zerek, Sylvanas, Gallywix, Millhouse, Flurgl,
+/// Kael'thas, Sindragosa. (Duos-only and Double Time rules are not simulated.)
+const HEROES_B: [&str; 9] = [
+    "BG26_HERO_104",
+    "TB_BaconShop_HERO_41",
+    "BG31_HERO_005",
+    "BG23_HERO_306",
+    "TB_BaconShop_HERO_10",
+    "TB_BaconShop_HERO_49",
+    "TB_BaconShop_HERO_55",
+    "TB_BaconShop_HERO_60",
+    "TB_BaconShop_HERO_27",
+];
+
 /// Card-specific offer conditions (Developer Insight).
 /// Not implemented on purpose: "Jungle King / Tamuzo only if you summoned a minion in the previous
 /// combat" -- they follow the Beast type rule alone.
@@ -39,15 +62,11 @@ fn card_ok(c: &Ctx, side: Side, d: &CardDef) -> bool {
     let has = |f: fn(&Minion) -> bool| board.iter().any(f);
     match d.id.as_str() {
         // Timewarped Skipper: not for heroes whose minions sell or cost differently.
-        "BG34_Giant_072" => ![
-            "TB_BaconShop_HERO_10",
-            "TB_BaconShop_HERO_49",
-            "TB_BaconShop_HERO_27",
-            "TB_BaconShop_HERO_55",
-            "BG26_HERO_101",
-            "TB_BaconShop_HERO_60",
-        ]
-        .contains(&hero),
+        // 37.2.2: banned for Voone, Reno, Zerek, Eternus, Morchie, Sylvanas. (Timewarped Clan
+        // Trainer: the same.)
+        "BG34_Giant_072" | "BG37_Giant_891" => !HEROES_A.contains(&hero),
+        // Timewarped Future Fighter (37.2.2).
+        "BG37_Giant_402" => !HEROES_B.contains(&hero),
         // Timewarped Lei: the hero needs a Buddy.
         "BG34_Giant_602" => c.owner[side]
             .and_then(|p| super::buddies_c::power_buddy(c, p))

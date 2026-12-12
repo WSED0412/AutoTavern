@@ -478,9 +478,9 @@ mod tests {
         let d = db();
         // 37.2 (tools/overlays/37.2.json): pool tags of the 258741 client data on top of the
         // 37.0.3 pools (245 minions, 116 heroes, 70 spells, 233 trinkets).
-        assert_eq!(d.iter().filter(|c| c.pools.minion).count(), 244);
+        assert_eq!(d.iter().filter(|c| c.pools.minion).count(), 246); // 37.2.2: Leyline Surfacer, Air Baller
         assert_eq!(d.iter().filter(|c| c.pools.hero).count(), 118);
-        assert_eq!(d.iter().filter(|c| c.pools.spell).count(), 74);
+        assert_eq!(d.iter().filter(|c| c.pools.spell).count(), 75); // 37.2.2: Arcane Absorption
         assert_eq!(d.iter().filter(|c| c.pools.trinket).count(), 215);
     }
 

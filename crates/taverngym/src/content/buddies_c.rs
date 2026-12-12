@@ -103,8 +103,10 @@ fn stat_gain(c: &mut Ctx, eid: EntityId, atk: i32, hp: i32, temp: bool) {
     }
     // Timewarped Soldier: whenever it gains stats (any time, a temporary gain too), the Deity
     // gets the same (golden: double).
+    // 37.2.2: only gains outside combat.
     if (atk > 0 || hp > 0)
         && !tavern
+        && !c.combat
         && let Some(m) = c.find_any(eid)
         && db().normal_of(m.card) == cid(TIMEWARPED_SOLDIER)
     {

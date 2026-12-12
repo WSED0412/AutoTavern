@@ -108,7 +108,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         cast_roar(c, me.side, t);
                     }
                 }),
-                battlecry_target: TargetSpec::FriendlyRace(Races::DRAGON),
+                battlecry_target: TargetSpec::Friendly,
                 ..E
             },
         ),
@@ -140,14 +140,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG24_003",
             Script {
                 end_of_turn: Some(|c, me| {
-                    let k = 2 * (me.g() + c.minion(me.eid).map_or(0, |m| m.counter));
-                    buff_dragons(c, me.side, k, k, 0);
+                    let k = me.g() + c.minion(me.eid).map_or(0, |m| m.counter);
+                    buff_dragons(c, me.side, 2 * k, k, 0);
                     c.counter_perm(me.side, me.eid, me.g());
                 }),
                 flags: flag::IMPROVES,
                 shown: Some(|_, sh| {
-                    let k = 2 * sh.g().saturating_add(sh.counter());
-                    vec![k, k]
+                    let k = sh.g().saturating_add(sh.counter());
+                    vec![2 * k, k]
                 }),
                 ..E
             },
