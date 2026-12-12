@@ -49,7 +49,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Hearthstone client build the simulator replicates.
 pub const GAME_VERSION: &str = "37.2.2.260263";
 /// Server-side rule overlay applied on top of the client data.
-pub const SERVER_RULES_VERSION: &str = "37.2";
+pub const SERVER_RULES_VERSION: &str = "37.2.2";
 
 #[cfg(test)]
 mod tests {
@@ -58,7 +58,7 @@ mod tests {
     #[test]
     fn versions() {
         assert_eq!(GAME_VERSION, "37.2.2.260263");
-        assert_eq!(SERVER_RULES_VERSION, "37.2");
+        assert_eq!(SERVER_RULES_VERSION, "37.2.2");
         assert!(!VERSION.is_empty());
     }
 }
