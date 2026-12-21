@@ -930,6 +930,34 @@ pub fn slotted_gift_options(
     out
 }
 
+/// Up to `n` copies of one minion, each with a different Dark Gift that fits it (weighted as
+/// `gift_weight`): a Discover of the gift for a minion already chosen.
+pub fn gift_choices(
+    c: &mut Ctx,
+    side: Side,
+    card: CardId,
+    n: usize,
+    gifts: &[CardId],
+) -> Vec<Item> {
+    let def = db().get(card);
+    let turn = c.g.turn;
+    let fit: Vec<(CardId, u64)> = gifts
+        .iter()
+        .filter(|g| gift_fits(c, side, **g, def, def.tier))
+        .map(|g| (*g, gift_weight(c, *g, def)))
+        .collect();
+    let picked = c.weighted_distinct(fit, n);
+    picked
+        .into_iter()
+        .map(|g| {
+            let mut m = c.new_minion(side, card);
+            m.attached.push(g);
+            gift_init(&mut m, g, turn);
+            Item::Minion(m)
+        })
+        .collect()
+}
+
 pub fn gifted_options(
     c: &mut Ctx,
     side: Side,

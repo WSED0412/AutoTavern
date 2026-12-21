@@ -512,3 +512,38 @@ fn sr_scout_improves_by_two_tiers_at_the_end_of_each_turn() {
     }
     assert_eq!(tier(&g), 6);
 }
+
+#[test]
+fn rite_of_atrocity_lets_you_choose_the_gift() {
+    // "Choose a minion to get a plain copy of. Then choose a Dark Gift to give it."
+    const RITE: &str = "BG37_Giant_886";
+    const TARGET: &str = "BG26_146"; // Lullabot
+    let mut g = game(31);
+    g.turn = 10;
+    set_board(&mut g, 0, &[TARGET]);
+    give(&mut g, 0, RITE);
+    let hand_before = g.players[0].hand.len() - 1;
+    cast_on(&mut g, 0, 0);
+    let Some(Pending::Discover { options, .. }) = g.players[0].pending.last().cloned() else {
+        panic!("expected a Discover of the gift")
+    };
+    assert_eq!(options.len(), 3);
+    let gifts: Vec<_> = options
+        .iter()
+        .map(|o| {
+            let m = o.as_minion().expect("a minion");
+            assert_eq!(m.card, cid(TARGET));
+            assert_eq!(m.attached.len(), 1, "one Dark Gift each");
+            m.attached[0]
+        })
+        .collect();
+    let mut distinct = gifts.clone();
+    distinct.sort_by_key(|x| x.0);
+    distinct.dedup();
+    assert_eq!(distinct.len(), 3, "three different gifts");
+    g.apply(0, Action::Choose(1)).unwrap();
+    assert_eq!(g.players[0].hand.len(), hand_before + 1);
+    let got = g.players[0].hand.last().unwrap().item.as_minion().unwrap();
+    assert_eq!(got.card, cid(TARGET));
+    assert_eq!(got.attached, vec![gifts[1]]);
+}
