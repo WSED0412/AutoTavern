@@ -323,12 +323,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             },
         ),
         // Timewarped Sr. Scout: when you sell this, Discover 1 (2) minion(s) with a Dark Gift,
-        // Tier 2 plus one per turn this was on the board (`counter`, up to Tier 6).
+        // Tier 2 plus two at the end of each turn on the board (`counter`, up to Tier 6).
+        // Checked on 37.2 logs: its TAG_SCRIPT_DATA_NUM_1 is 2 when made and goes 2, 4, 6 in
+        // one end-of-turn trigger each; sold at 4 and at 6 it offered Tier 4 and Tier 6 minions.
         (
             "BG37_Giant_895",
             Script {
-                start_of_turn: Some(|c, me| {
-                    c.counter_perm(me.side, me.eid, 1);
+                end_of_turn: Some(|c, me| {
+                    c.counter_perm(me.side, me.eid, 2);
                 }),
                 on_sell: Some(|c, me| {
                     let n = c.minion(me.eid).map_or(0, |m| m.counter);
