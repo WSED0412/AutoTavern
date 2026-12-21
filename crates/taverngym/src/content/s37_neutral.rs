@@ -609,8 +609,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 TargetSpec::None,
             ),
         ),
-        // Timewarped Rite of Atrocity: choose a minion to get a plain copy of, with a Dark Gift.
-        // Taken as: the gift is random among those that fit.
+        // Timewarped Rite of Atrocity: choose a minion to get a plain copy of, then choose a Dark
+        // Gift to give it: a Discover of three copies with different gifts that fit (three, as
+        // other Dark Gift Discovers: an assumption, the card was never played in a log yet).
         (
             "BG37_Giant_886",
             spell(
@@ -619,22 +620,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         return;
                     };
                     let gifts = super::gifts::window_gifts(c);
-                    let opts = super::gifts::gifted_options(
-                        c,
-                        me.side,
-                        &[card],
-                        1,
-                        &gifts,
-                        Races::NONE,
-                        false,
-                    );
-                    match opts.into_iter().next() {
-                        Some(item) => {
-                            c.add_to_hand(me.side, item);
-                        }
-                        None => {
-                            c.give_card(me.side, card);
-                        }
+                    let opts = super::gifts::gift_choices(c, me.side, card, 3, &gifts);
+                    if opts.is_empty() {
+                        c.give_card(me.side, card);
+                    } else {
+                        c.offer_discover(me.side, me.card, opts);
                     }
                 },
                 TargetSpec::Friendly,
