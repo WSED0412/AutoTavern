@@ -488,3 +488,27 @@ fn each_minion_summoned_onto_a_full_board_feeds_catacomb_crasher() {
         assert_eq!((a.0, a.1), (b.0 + 6, b.1 + 4)); // 37.2.2: +3/+2 per excess minion
     }
 }
+
+#[test]
+fn sr_scout_improves_by_two_tiers_at_the_end_of_each_turn() {
+    // 37.2 logs: Tier 2 when bought, 4 after one end of turn, 6 after two (then it stays).
+    const SR_SCOUT: &str = "BG37_Giant_895";
+    let mut g = game(21);
+    set_board(&mut g, 0, &[SR_SCOUT]);
+    let e = eid_of(&g, 0, 0);
+    let tier = |g: &Game| {
+        let m = g.players[0].board.iter().find(|m| m.eid == e).expect("Sr. Scout on the board");
+        (2 + m.counter).min(6)
+    };
+    assert_eq!(tier(&g), 2);
+    g.with_recruit(0, |c| {
+        c.run_board_hook(0, |s| s.end_of_turn, 1, "end of turn");
+    });
+    assert_eq!(tier(&g), 4);
+    for _ in 0..2 {
+        g.with_recruit(0, |c| {
+            c.run_board_hook(0, |s| s.end_of_turn, 1, "end of turn");
+        });
+    }
+    assert_eq!(tier(&g), 6);
+}
